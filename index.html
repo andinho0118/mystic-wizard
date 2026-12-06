@@ -357,7 +357,8 @@
         .trump-choice svg { filter: drop-shadow(0 2px 4px rgba(0,0,0,.8)); }
 
         /* W-Emblem in der Tischmitte */
-        #table-area::before { display: none; }
+        #table-area::before, #table-area::after { display: none; }
+        #table-area { background: none; box-shadow: none; border-color: transparent; }
         .table-emblem {
             position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
             pointer-events: none; display: grid; place-items: center;
