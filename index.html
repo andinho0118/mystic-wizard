@@ -299,6 +299,62 @@
             #player-0 .seat-stats { flex-direction: row; }
         }
         @media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; } }
+
+        /* ============ Higgsfield-Artwork ============ */
+        body {
+            background:
+                linear-gradient(180deg, rgba(8,6,26,.55) 0%, rgba(8,6,26,.25) 40%, rgba(8,6,26,.7) 100%),
+                url("assets/background.jpg") center 30% / cover no-repeat fixed,
+                #0b0824;
+        }
+        #starfield { opacity: .55; }
+        .lobby-backdrop { background: radial-gradient(ellipse at 50% 0%, rgba(90,64,200,.35), rgba(6,4,20,.82) 75%); }
+
+        .card-inner[data-suit="blue"]   { --art: url("assets/suit-blue.jpg"); }
+        .card-inner[data-suit="green"]  { --art: url("assets/suit-green.jpg"); }
+        .card-inner[data-suit="red"]    { --art: url("assets/suit-red.jpg"); }
+        .card-inner[data-suit="yellow"] { --art: url("assets/suit-yellow.jpg"); }
+        .card-inner[data-value="W"]     { --art: url("assets/wizard.jpg"); }
+        .card-inner[data-value="N"]     { --art: url("assets/jester.jpg"); }
+        .card-inner.has-art, .card-inner.has-art[data-value="W"], .card-inner.has-art[data-value="N"] {
+            --ink-c: #fff;
+            background:
+                linear-gradient(180deg, rgba(0,0,0,.28) 0%, transparent 28%, transparent 62%, rgba(0,0,0,.55) 100%),
+                var(--art) center / cover no-repeat,
+                var(--c3) !important;
+            border: 2px solid var(--c1);
+            box-shadow: 0 8px 18px rgba(0,0,0,.55), inset 0 0 0 1px rgba(0,0,0,.6), inset 0 0 18px rgba(0,0,0,.45);
+        }
+        .card-inner.has-art::before { background: none; border: 1px solid rgba(246,210,122,.55); inset: 4%; }
+        .card-inner.has-art[data-value="W"] { border-color: #f6d27a; box-shadow: 0 8px 22px rgba(0,0,0,.6), 0 0 0 1px var(--c1), inset 0 0 22px rgba(255,210,120,.25); }
+        .card-inner.has-art[data-value="W"]::before { border: 1.5px solid #f6d27a; }
+        .card-inner.has-art[data-value="N"] { border-color: #e9dcc0; }
+        .card-inner.has-art .card-corner {
+            background: rgba(10,8,25,.62); backdrop-filter: blur(2px);
+            border: 1px solid color-mix(in srgb, var(--c1) 70%, transparent);
+            border-radius: .5em; padding: .22em .28em .18em; top: 5%; left: 6%;
+        }
+        .card-inner.has-art .card-corner.br { top: auto; left: auto; bottom: 5%; right: 6%; }
+        .card-inner.has-art .card-corner svg { color: var(--c1); filter: brightness(1.3); }
+        .card-inner.has-art .cv { color: #fff; text-shadow: 0 1px 2px #000; }
+        .num-badge {
+            position: absolute; left: 50%; bottom: 9%; transform: translateX(-50%); z-index: 3;
+            min-width: 1.9em; height: 1.9em; padding: 0 .3em; border-radius: 999px; display: grid; place-items: center;
+            font-family: 'Cinzel Decorative', Georgia, serif; font-weight: 900; font-size: 1.25em; color: #fff;
+            background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--c1) 85%, #fff 15%), var(--c3));
+            border: 1.5px solid #f6d27a; box-shadow: 0 3px 8px rgba(0,0,0,.6), 0 0 12px color-mix(in srgb, var(--c1) 60%, transparent);
+            text-shadow: 0 1px 2px rgba(0,0,0,.7);
+        }
+        .card-inner.has-art .card-title {
+            bottom: 6%; left: 12%; right: 12%; padding: .25em 0; border-radius: 999px;
+            background: linear-gradient(90deg, transparent, rgba(10,8,25,.75) 20%, rgba(10,8,25,.75) 80%, transparent);
+            color: #f6d27a; font-size: .52em; text-shadow: 0 1px 2px #000;
+        }
+        .card-inner.has-art[data-value="W"] .card-art::before { display: none; }
+        .card-inner.has-art .suit-dot { top: auto; bottom: 7%; right: 8%; }
+        .card-inner.has-art::after { background: linear-gradient(115deg, rgba(255,255,255,.22) 0%, transparent 30%, transparent 70%, rgba(0,0,0,.15) 100%); }
+        .trump-choice { background-size: cover !important; background-position: center !important; }
+        .trump-choice svg { filter: drop-shadow(0 2px 4px rgba(0,0,0,.8)); }
     </style>
 </head>
 <body class="flex flex-col text-amber-100">
@@ -359,7 +415,7 @@
     </div>
 
     <!-- Spielfeld -->
-    <div class="relative flex-grow w-full h-full flex items-center justify-center overflow-hidden">
+    <div class="relative flex-grow w-full min-h-0 flex items-center justify-center overflow-hidden">
         
         <!-- Trumpf Anzeige -->
         <div id="trump-area" class="absolute top-3 right-3 sm:right-8 flex flex-col items-center glass-panel p-2 sm:p-3 rounded-2xl z-10">
@@ -425,10 +481,10 @@
             <h2 class="text-2xl sm:text-3xl font-bold mb-3 modal-title">Wähle die Trumpffarbe</h2>
             <p class="text-sm mb-6" style="color:var(--text-soft)">Ein Zauberer wurde aufgedeckt. Du bist Geber und darfst wählen.</p>
             <div class="flex gap-4">
-                <button onclick="selectTrump('red')" class="trump-choice" data-suit-icon="red" style="background:linear-gradient(160deg,#ec5b55,#5a1426);color:#fff" aria-label="Rot"></button>
-                <button onclick="selectTrump('blue')" class="trump-choice" data-suit-icon="blue" style="background:linear-gradient(160deg,#4f8ff0,#0d2463);color:#fff" aria-label="Blau"></button>
-                <button onclick="selectTrump('green')" class="trump-choice" data-suit-icon="green" style="background:linear-gradient(160deg,#46b86c,#0e3a24);color:#fff" aria-label="Grün"></button>
-                <button onclick="selectTrump('yellow')" class="trump-choice" data-suit-icon="yellow" style="background:linear-gradient(160deg,#fbd862,#93531a);color:#2a1606" aria-label="Gelb"></button>
+                <button onclick="selectTrump('red')" class="trump-choice" data-suit-icon="red" style="background:linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.25)),url(assets/suit-red.jpg);color:#fff" aria-label="Rot"></button>
+                <button onclick="selectTrump('blue')" class="trump-choice" data-suit-icon="blue" style="background:linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.25)),url(assets/suit-blue.jpg);color:#fff" aria-label="Blau"></button>
+                <button onclick="selectTrump('green')" class="trump-choice" data-suit-icon="green" style="background:linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.25)),url(assets/suit-green.jpg);color:#fff" aria-label="Grün"></button>
+                <button onclick="selectTrump('yellow')" class="trump-choice" data-suit-icon="yellow" style="background:linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.25)),url(assets/suit-yellow.jpg);color:#2a1606" aria-label="Gelb"></button>
             </div>
         </div>
     </div>
@@ -530,7 +586,7 @@
             if (isHidden) { cardInner.className = 'card-inner card-back'; return cardInner; }
 
             const styleInfo = getCardStyle(card.suit, card.value);
-            cardInner.className = 'card-inner';
+            cardInner.className = 'card-inner has-art';
             cardInner.dataset.suit = card.suit;
             cardInner.dataset.value = card.value;
             cardInner.dataset.id = card.id;
@@ -539,11 +595,7 @@
             const isW = card.value === 'W', isN = card.value === 'N';
             const label = isW ? 'Z' : card.value;
             const cornerIcon = isW ? svgIcon(SUIT_ICONS[card.suit]) : isN ? '' : svgIcon(SUIT_ICONS[card.suit]);
-            const art = isW
-                ? `<div class="medallion">${svgIcon(WIZARD_ICON)}</div>`
-                : isN
-                    ? `<div class="medallion">${svgIcon(JESTER_ICON)}</div>`
-                    : `<div class="medallion with-num">${svgIcon(SUIT_ICONS[card.suit])}<span class="big-num">${card.value}</span></div>`;
+            const art = (isW || isN) ? '' : `<span class="num-badge">${card.value}</span>`;
             const title = isW ? '<div class="card-title">ZAUBERER</div>' : isN ? '<div class="card-title">NARR</div>' : '';
 
             cardInner.innerHTML = `
