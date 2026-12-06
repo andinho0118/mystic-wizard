@@ -5,6 +5,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="description" content="Mystic Wizard – öffentliches Fantasy-Kartenspiel für alle.">
     <title>Mystic Wizard – Kartenspiel für alle</title>
+    <meta name="theme-color" content="#140f3a">
+    <link rel="icon" type="image/png" href="icon-192.png">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Mystic Wizard">
+    <meta property="og:title" content="Mystic Wizard – Kartenspiel für alle">
+    <meta property="og:description" content="Spiel mit Freunden oder gegen Bots: Sag deine Stiche voraus und hol dir die meisten Punkte. Kostenlos im Browser.">
+    <meta property="og:url" content="https://andinho0118.github.io/mystic-wizard/">
+    <meta property="og:image" content="https://andinho0118.github.io/mystic-wizard/og-image.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6960241732866883"
         crossorigin="anonymous"></script>
     <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -380,6 +394,31 @@
             animation: w-float 4.5s ease-in-out infinite;
         }
         @media (prefers-reduced-motion: reduce) { .table-emblem span { animation: none; } }
+        /* Leere Werbefläche ausblenden, solange keine Anzeige kommt */
+        .ad-container:has(ins.adsbygoogle[data-ad-status="unfilled"]) { display: none; }
+        /* Kopfzeilen-Knöpfe */
+        .icon-button { width: 2.25rem; height: 2.25rem; display: grid; place-items: center; font-size: 1rem; padding: 0; }
+        /* Regeln */
+        .rules-list li { margin: .55rem 0; padding-left: 1.6rem; position: relative; color: var(--text-soft); line-height: 1.5; }
+        .rules-list li::before { content: '✦'; position: absolute; left: 0; color: var(--gold); }
+        .rules-list b { color: #fff; }
+        /* Punkteverlauf */
+        .history-table { width: 100%; border-collapse: collapse; font-size: .82rem; }
+        .history-table th, .history-table td { padding: .35rem .5rem; text-align: center; border-bottom: 1px solid rgba(255,255,255,.07); white-space: nowrap; }
+        .history-table th { color: var(--gold); font-weight: 700; }
+        .history-table td:first-child, .history-table th:first-child { text-align: left; color: var(--text-soft); }
+        .history-table .d-plus { color: #5eead4; font-size: .72rem; }
+        .history-table .d-minus { color: #fb7185; font-size: .72rem; }
+        .history-table td.me-col, .history-table th.me-col { background: rgba(246,210,122,.08); }
+        /* Reaktionen */
+        #reaction-bar { position: fixed; right: .75rem; bottom: .75rem; z-index: 40; display: flex; gap: .3rem; padding: .3rem; border-radius: 999px; }
+        #reaction-bar.hidden { display: none; }
+        #reaction-bar button { width: 2.2rem; height: 2.2rem; border-radius: 999px; font-size: 1.15rem; line-height: 1; transition: transform .15s, background .15s; }
+        #reaction-bar button:hover { background: rgba(255,255,255,.12); transform: scale(1.15); }
+        #reaction-bar button:disabled { opacity: .4; transform: none; }
+        .reaction-bubble { position: absolute; left: 50%; top: -0.4rem; font-size: 2rem; pointer-events: none; z-index: 60; filter: drop-shadow(0 4px 8px rgba(0,0,0,.5)); }
+        .turn-timer { color: #fda4af; }
+        @media (max-width: 639px) { #reaction-bar { right: auto; left: .4rem; bottom: 10.6rem; display: grid; grid-template-columns: repeat(2, 1fr); gap: .15rem; border-radius: 1rem; } #reaction-bar button { width: 1.9rem; height: 1.9rem; font-size: .95rem; } }
     </style>
 </head>
 <body class="flex flex-col text-amber-100">
@@ -391,7 +430,7 @@
             <div class="brand-logo"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 1.5 6.2 17h11.6L12 1.5Z"/><path d="M3 18.2h18v2.6H3z"/><path d="m12 7.2.9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z" fill="#2a1450"/></svg></div>
             <div><div class="app-brand font-bold text-amber-300">Mystic Wizard</div><div class="nav-subtitle text-xs">Öffentliches Multiplayer-Kartenspiel</div></div>
         </div>
-        <div class="flex items-center gap-3 text-xs sm:text-sm"><span class="online-dot wait" id="net-dot"></span><span id="net-status" style="color:var(--text-soft)">Verbinde…</span><button onclick="leaveToLobby()" class="ghost-button rounded-lg px-3 py-2 hover:bg-white/10">Lobby</button></div>
+        <div class="flex items-center gap-3 text-xs sm:text-sm"><span class="online-dot wait" id="net-dot"></span><span id="net-status" style="color:var(--text-soft)">Verbinde…</span><button onclick="openRules()" class="ghost-button icon-button rounded-lg" title="Spielregeln" aria-label="Spielregeln">?</button><button id="sound-btn" onclick="toggleSound()" class="ghost-button icon-button rounded-lg" title="Ton an/aus" aria-label="Ton an/aus">🔊</button><button onclick="leaveToLobby()" class="ghost-button rounded-lg px-3 py-2 hover:bg-white/10">Lobby</button></div>
     </header>
 
     <!-- Multiplayer Lobby -->
@@ -405,7 +444,7 @@
                 <section><div class="flex items-center justify-between mb-3"><h2 class="font-bold text-xl">Spieler <span id="lobby-count" class="text-sm font-normal text-indigo-100/60">(1/4 Spieler)</span></h2><span id="lobby-badge" class="text-xs rounded-full bg-teal-300/10 text-teal-200 border border-teal-300/30 px-3 py-1">Dein Raum</span></div>
                     <div id="lobby-slots" class="grid sm:grid-cols-2 gap-3"></div>
                 </section>
-                <aside class="lobby-box rounded-2xl p-4 sm:p-5"><h2 class="font-bold text-xl mb-4">Spieloptionen</h2><label class="flex items-center justify-between gap-3 mb-4"><span><span class="block font-bold">Rundenanzahl</span><span class="text-xs text-indigo-100/60">1 bis 15 Runden auswählbar</span></span><select id="rounds-count" class="rounded-lg px-3 py-2"><option value="1">1</option><option value="5">5</option><option value="10">10</option><option value="15" selected>15</option></select></label><label class="flex items-center justify-between gap-3 mb-5"><span><span class="block font-bold">Schnellmodus</span><span class="text-xs text-indigo-100/60">Kürzere Wartezeiten</span></span><input id="fast-mode" type="checkbox" class="toggle"></label><button id="start-btn" onclick="enterArena()" class="app-button w-full rounded-xl py-3 font-bold text-lg disabled:opacity-60 disabled:cursor-not-allowed">Spiel starten →</button><p id="start-hint" class="text-center text-xs text-indigo-100/50 mt-3">Freie Plätze werden mit Bots besetzt.</p></aside>
+                <aside class="lobby-box rounded-2xl p-4 sm:p-5"><h2 class="font-bold text-xl mb-4">Spieloptionen</h2><label class="flex items-center justify-between gap-3 mb-4"><span><span class="block font-bold">Rundenanzahl</span><span class="text-xs text-indigo-100/60">1 bis 15 Runden auswählbar</span></span><select id="rounds-count" class="rounded-lg px-3 py-2"><option value="1">1</option><option value="5">5</option><option value="10">10</option><option value="15" selected>15</option></select></label><label class="flex items-center justify-between gap-3 mb-5"><span><span class="block font-bold">Schnellmodus</span><span class="text-xs text-indigo-100/60">Kürzere Wartezeiten</span></span><input id="fast-mode" type="checkbox" class="toggle"></label><button id="start-btn" onclick="enterArena()" class="app-button w-full rounded-xl py-3 font-bold text-lg disabled:opacity-60 disabled:cursor-not-allowed">Spiel starten →</button><p id="start-hint" class="text-center text-xs text-indigo-100/50 mt-3">Freie Plätze werden mit Bots besetzt.</p><button type="button" onclick="openRules()" class="ghost-button w-full rounded-xl py-2 mt-4 text-sm">📜 Spielregeln</button></aside>
             </div>
             <div class="ad-container mt-6 rounded-2xl p-3 overflow-hidden" aria-label="Werbung">
                 <div class="text-center text-xs uppercase tracking-[.25em] text-amber-200/60 mb-2">Werbung</div>
@@ -512,6 +551,30 @@
         </div>
     </div>
 
+    <!-- Spielregeln -->
+    <div id="rules-modal" class="modal-backdrop fixed inset-0 z-[120] flex items-center justify-center hidden p-4" onclick="if (event.target === this) closeRules()">
+        <div class="glass-panel p-6 sm:p-8 rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+            <h2 class="text-2xl sm:text-3xl font-bold mb-4 modal-title text-center">So wird gespielt</h2>
+            <ul class="rules-list">
+                <li><b>Karten:</b> 60 Karten – vier Farben mit den Werten 1 bis 13, dazu 4 Zauberer und 4 Narren.</li>
+                <li><b>Runden:</b> In Runde 1 bekommt jeder eine Karte, in Runde 2 zwei und so weiter. Danach wird eine Karte als Trumpf aufgedeckt.</li>
+                <li><b>Tipp:</b> Bevor gespielt wird, sagt jeder voraus, wie viele Stiche er in dieser Runde holt.</li>
+                <li><b>Stiche:</b> Die angespielte Farbe muss bedient werden. Zauberer und Narren darfst du immer spielen.</li>
+                <li><b>Wer gewinnt:</b> Der erste Zauberer gewinnt den Stich, sonst der höchste Trumpf, sonst die höchste Karte der angespielten Farbe. Narren verlieren immer.</li>
+                <li><b>Punkte:</b> Tipp genau getroffen: 20 Punkte plus 10 je Stich. Daneben: minus 10 je Stich Abweichung.</li>
+            </ul>
+            <div class="text-center mt-6"><button onclick="closeRules()" class="app-button rounded-xl px-8 py-3 font-bold">Verstanden</button></div>
+        </div>
+    </div>
+
+    <!-- Reaktionen -->
+    <div id="reaction-bar" class="glass-panel hidden" aria-label="Reaktionen">
+        <button onclick="sendReaction('👏')" aria-label="Applaus">👏</button>
+        <button onclick="sendReaction('😅')" aria-label="Uff">😅</button>
+        <button onclick="sendReaction('🔥')" aria-label="Stark">🔥</button>
+        <button onclick="sendReaction('😮')" aria-label="Überrascht">😮</button>
+    </div>
+
     <!-- Scoreboard Modal -->
     <div id="scoreboard-modal" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center hidden">
         <div class="glass-panel p-6 sm:p-8 rounded-2xl flex flex-col items-center w-11/12 max-w-2xl max-h-[90vh] overflow-y-auto">
@@ -528,6 +591,10 @@
                     <!-- Score Rows -->
                 </tbody>
             </table>
+            <div id="score-history-wrap" class="w-full mt-6 hidden">
+                <h3 class="text-sm font-bold mb-2 tracking-widest uppercase" style="color:var(--gold)">Verlauf</h3>
+                <div class="overflow-x-auto"><table class="history-table" id="score-history"></table></div>
+            </div>
             <button id="next-round-btn" class="app-button mt-8 font-bold py-3 px-8 rounded-xl text-lg">
                 Nächste Runde
             </button>
@@ -559,6 +626,7 @@
             leadSuit: null,
             currentTrick: [], // { playerIndex, card }
             phase: 'init', // init, bidding, playing, trick_end, round_end, game_over
+            history: [], // { round, rows } je beendeter Runde
             
             // Asynchrone Resolver
             humanBidResolver: null,
@@ -631,8 +699,10 @@
             return cardInner;
         }
 
+        let lastStatus = '';
         function setStatus(msg) {
             const el = document.getElementById('status-message');
+            lastStatus = msg;
             el.innerText = msg;
             el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
         }
@@ -661,12 +731,83 @@
             }
         }
 
+        // ================= Ton (Web Audio, ohne Audiodateien) =================
+        let soundOn = true;
+        try { soundOn = localStorage.getItem('mw-sound') !== 'off'; } catch (e) {}
+        let audioCtx = null;
+        function audio() {
+            if (!soundOn) return null;
+            if (!audioCtx) {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (!AC) return null;
+                audioCtx = new AC();
+            }
+            if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+            return audioCtx;
+        }
+        function tone(freq, start, dur, type = 'sine', vol = .12) {
+            const ac = audio(); if (!ac) return;
+            const t = ac.currentTime + start;
+            const o = ac.createOscillator(), g = ac.createGain();
+            o.type = type; o.frequency.setValueAtTime(freq, t);
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime(vol, t + .015);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+            o.connect(g).connect(ac.destination);
+            o.start(t); o.stop(t + dur + .05);
+        }
+        function swish(start = 0, vol = .2, dur = .11) {
+            const ac = audio(); if (!ac) return;
+            const t = ac.currentTime + start;
+            const len = Math.floor(ac.sampleRate * dur);
+            const buf = ac.createBuffer(1, len, ac.sampleRate), data = buf.getChannelData(0);
+            for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 2;
+            const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+            src.buffer = buf; f.type = 'bandpass'; f.frequency.value = 2400; f.Q.value = .7; g.gain.value = vol;
+            src.connect(f).connect(g).connect(ac.destination);
+            src.start(t);
+        }
+        function sfx(name) {
+            if (!soundOn || document.hidden) return;
+            if (name === 'card') swish(0, .3, .12);
+            else if (name === 'deal') { const n = Math.min(me()?.hand.length || 1, 8); for (let i = 0; i < n; i++) swish(i * .07, .14, .07); }
+            else if (name === 'turn') { tone(660, 0, .2, 'sine', .09); tone(990, .12, .3, 'sine', .09); }
+            else if (name === 'win') [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .08, .32, 'triangle', .08));
+            else if (name === 'trick') tone(330, 0, .22, 'triangle', .06);
+            else if (name === 'end') [392, 494, 587].forEach((f, i) => tone(f, i * .05, 1, 'sine', .05));
+            else if (name === 'pop') tone(880, 0, .1, 'sine', .06);
+        }
+        function updateSoundBtn() {
+            const b = document.getElementById('sound-btn');
+            if (b) { b.textContent = soundOn ? '🔊' : '🔇'; b.setAttribute('aria-pressed', String(soundOn)); }
+        }
+        function toggleSound() {
+            soundOn = !soundOn;
+            try { localStorage.setItem('mw-sound', soundOn ? 'on' : 'off'); } catch (e) {}
+            updateSoundBtn();
+            if (soundOn) sfx('pop');
+        }
+        function openRules() { document.getElementById('rules-modal').classList.remove('hidden'); }
+        function closeRules() { document.getElementById('rules-modal').classList.add('hidden'); }
+
         // ================= Multiplayer (PeerJS, Host-gesteuert) =================
         // Der Host führt das Spiel; Gäste spiegeln die Ereignisse und schicken nur ihre Entscheidungen.
         const PEER_PREFIX = 'mystic-wizard-v1-';
         const BOT_NAMES = ['Bot Luna', 'Bot Noah', 'Bot Mira'];
         const SUIT_NAMES = { blue: 'Blau', green: 'Grün', red: 'Rot', yellow: 'Gelb' };
-        const net = { peer: null, isHost: true, joined: false, hostConn: null, guests: new Map(), mySeat: 0, started: false, pending: {}, code: '' };
+        const net = { peer: null, isHost: true, joined: false, hostConn: null, guests: new Map(), mySeat: 0, started: false, pending: {}, code: '', askSeq: 0, askId: null, left: new Map() };
+        const TURN_LIMIT = 45000;                                     // Bedenkzeit online, danach entscheidet ein Bot
+        const REACTIONS = ['👏', '😅', '🔥', '😮'];
+        // Fester Schlüssel dieses Tabs: Damit kommt man nach einem Neuladen an seinen Platz zurück.
+        function myToken() {
+            let t = '';
+            try { t = sessionStorage.getItem('mw-token') || ''; } catch (e) {}
+            if (!/^[a-z0-9]{16}$/.test(t)) {
+                t = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join('');
+                try { sessionStorage.setItem('mw-token', t); } catch (e) {}
+            }
+            return t;
+        }
         let lobbyState = { seats: [], rounds: 15 };
 
         const pos = seat => (seat - net.mySeat + 4) % 4;              // Sitz → Bildschirmposition (0 = unten)
@@ -753,20 +894,53 @@
             if (msg.type === 'bye') { onGuestLeft(conn.peer); return; }
             if (msg.type === 'hello') {
                 const name = cleanName(msg.name);
+                const token = typeof msg.token === 'string' ? msg.token.slice(0, 40) : '';
                 const known = net.guests.get(conn.peer);
                 if (known) { known.name = name; if (!net.started) publishLobby(); return; }
                 const reject = reason => { conn.send({ type: 'reject', reason }); setTimeout(() => conn.close(), 400); };
+                if (token) {
+                    // Gleicher Browser mit neuer Verbindung (z. B. Seite neu geladen): alte Verbindung ersetzen
+                    const old = [...net.guests.entries()].find(([, g]) => g.token === token);
+                    if (old) {
+                        const [oldId, og] = old;
+                        net.guests.delete(oldId);
+                        try { og.conn.close(); } catch (e) {}
+                        net.guests.set(conn.peer, { conn, seat: og.seat, name, token, last: Date.now() });
+                        conn.send({ type: 'welcome', data: { seat: og.seat, code: net.code } });
+                        if (net.started) resyncGuest(conn.peer); else publishLobby();
+                        return;
+                    }
+                    // Spieler war schon weg und ein Bot hat übernommen: Platz zurückgeben
+                    const back = net.started ? net.left.get(token) : null;
+                    const bp = back && gameState.players[back.seat];
+                    if (bp && bp.kind === 'bot' && bp.subFor === token) {
+                        net.left.delete(token);
+                        bp.kind = 'remote'; bp.name = name; delete bp.subFor;
+                        net.guests.set(conn.peer, { conn, seat: back.seat, name, token, last: Date.now() });
+                        conn.send({ type: 'welcome', data: { seat: back.seat, code: net.code } });
+                        resyncGuest(conn.peer);
+                        emit('seat', { seat: back.seat, name });
+                        emit('status', { text: `${name} ist wieder dabei!` });
+                        return;
+                    }
+                }
                 if (net.started) return reject('In diesem Raum läuft bereits ein Spiel.');
                 const used = new Set([...net.guests.values()].map(g => g.seat));
                 const seat = [1, 2, 3].find(s => !used.has(s));
                 if (!seat) return reject('Der Raum ist voll (4 Spieler).');
-                net.guests.set(conn.peer, { conn, seat, name, last: Date.now() });
+                net.guests.set(conn.peer, { conn, seat, name, token, last: Date.now() });
                 conn.send({ type: 'welcome', data: { seat, code: net.code } });
                 publishLobby();
             } else if (msg.type === 'act') {
                 const g = net.guests.get(conn.peer);
                 const pend = g && net.pending[g.seat];
-                if (pend && msg.data && pend.kind === msg.data.kind) { delete net.pending[g.seat]; pend.resolve(msg.data.value); }
+                if (pend && msg.data && pend.kind === msg.data.kind && pend.id === msg.data.id) { delete net.pending[g.seat]; pend.resolve(msg.data.value); }
+            } else if (msg.type === 'react') {
+                const g = net.guests.get(conn.peer);
+                if (g && net.started && REACTIONS.includes(msg.emoji) && Date.now() - (g.lastReact || 0) > 1000) {
+                    g.lastReact = Date.now();
+                    emit('react', { seat: g.seat, emoji: msg.emoji });
+                }
             }
         }
 
@@ -779,8 +953,9 @@
             const p = gameState.players[g.seat];
             p.kind = 'bot';
             p.name = `${g.name} (Bot)`;
+            if (g.token) { p.subFor = g.token; net.left.set(g.token, { seat: g.seat }); }
             emit('seat', { seat: g.seat, name: p.name });
-            emit('status', { text: `${g.name} hat das Spiel verlassen – ein Bot übernimmt.` });
+            emit('status', { text: `${g.name} ist weg – ein Bot spielt bis zur Rückkehr weiter.` });
             const pend = net.pending[g.seat];
             if (pend) { delete net.pending[g.seat]; pend.resolve(null); }
         }
@@ -854,7 +1029,7 @@
             peer.on('open', () => {
                 const conn = peer.connect(hostPeerId(requested), { reliable: true, serialization: 'json' });
                 net.hostConn = conn;
-                conn.on('open', () => conn.send({ type: 'hello', name: getPlayerName() }));
+                conn.on('open', () => conn.send({ type: 'hello', name: getPlayerName(), token: myToken() }));
                 conn.on('data', msg => {
                     if (!msg || typeof msg !== 'object') return;
                     net.lastHost = Date.now();
@@ -886,12 +1061,101 @@
         async function handleHostMessage(msg) {
             if (msg.type === 'lobby') { lobbyState = msg.data; renderLobby(); }
             else if (msg.type === 'start') onStart(msg.data);
+            else if (msg.type === 'resync') applyResync(msg.data);
             else if (msg.type === 'ev') applyEvent(msg.ev, msg.data);
-            else if (msg.type === 'ask') {
-                const { kind } = msg.data;
+            else if (msg.type === 'cancel') {
+                if (msg.data?.id === net.askId) { net.askId = null; stopTurnTimer(); cancelLocalInput(); }
+            } else if (msg.type === 'ask') {
+                const { kind, id, limit } = msg.data;
+                net.askId = id;
+                startTurnTimer(limit);
                 const v = await localDecide(kind);
-                if (net.hostConn?.open) net.hostConn.send({ type: 'act', data: { kind, value: kind === 'play' ? v.id : v } });
+                if (net.askId !== id) return;
+                net.askId = null;
+                stopTurnTimer();
+                if (net.hostConn?.open) net.hostConn.send({ type: 'act', data: { kind, id, value: kind === 'play' ? v.id : v } });
             }
+        }
+
+        // Countdown in der Statuszeile für die letzten 15 Sekunden
+        let turnTimer = null, timerShown = false;
+        function startTurnTimer(limit) {
+            stopTurnTimer();
+            const end = Date.now() + (limit || TURN_LIMIT) - 1500;
+            turnTimer = setInterval(() => {
+                const left = Math.ceil((end - Date.now()) / 1000);
+                if (left > 15 || left < 0) return;
+                timerShown = true;
+                document.getElementById('status-message').innerHTML = `${esc(lastStatus)} <span class="turn-timer">· noch ${left} s</span>`;
+            }, 500);
+        }
+        function stopTurnTimer() {
+            clearInterval(turnTimer); turnTimer = null;
+            if (timerShown) { timerShown = false; document.getElementById('status-message').innerText = lastStatus; }
+        }
+        function cancelLocalInput() {
+            document.getElementById('bid-modal').classList.add('hidden');
+            document.getElementById('trump-select-modal').classList.add('hidden');
+            gameState.humanPlayResolver = null; gameState.humanTrumpResolver = null;
+            renderPlayerHand(false);
+            setStatus('Zeit abgelaufen – ein Bot hat für dich entschieden.');
+        }
+
+        // Host → Gast: kompletter Spielstand nach dem Wiedereinstieg
+        function resyncGuest(peerId) {
+            const g = net.guests.get(peerId);
+            if (!g) return;
+            const data = {
+                seat: g.seat,
+                roster: gameState.players.map(p => ({ name: p.name, bot: p.kind === 'bot' })),
+                round: gameState.round, maxRounds: gameState.maxRounds, dealer: gameState.dealerIndex, phase: gameState.phase,
+                hand: gameState.players[g.seat].hand,
+                trump: { card: gameState.trumpCard, suit: gameState.trumpSuit, chosen: !!(gameState.trumpCard && gameState.trumpCard.value === 'W' && gameState.trumpSuit) },
+                bids: gameState.players.map(p => p.bid), tricks: gameState.players.map(p => p.tricks), scores: gameState.players.map(p => p.score),
+                trick: gameState.currentTrick, history: gameState.history
+            };
+            try { g.conn.send({ type: 'resync', data }); } catch (e) {}
+            const pend = net.pending[g.seat];
+            if (pend?.ask) { try { g.conn.send({ type: 'ask', data: pend.ask }); } catch (e) {} }
+        }
+        function applyResync(d) {
+            onStart({ seat: d.seat, roster: d.roster });
+            applyEvent('round', { round: d.round, maxRounds: d.maxRounds, dealer: d.dealer, hands: { [d.seat]: d.hand }, scores: d.scores });
+            gameState.history = d.history || [];
+            if (d.trump.card || d.phase === 'bidding' || d.phase === 'playing') applyEvent('trump', d.trump);
+            d.bids.forEach((b, i) => { if (b >= 0) applyEvent('bid', { seat: i, bid: b }); });
+            d.tricks.forEach((t, i) => { gameState.players[i].tricks = t; document.getElementById(`tricks-${pos(i)}`).innerText = t; });
+            (d.trick || []).forEach(t => applyEvent('play', { seat: t.playerIndex, card: t.card }));
+            gameState.phase = d.phase;
+            setStatus('Du bist wieder im Spiel!');
+        }
+
+        // ---------- Reaktionen ----------
+        let lastReaction = 0;
+        function sendReaction(emoji) {
+            if (!REACTIONS.includes(emoji) || !net.started) return;
+            const now = Date.now();
+            if (now - lastReaction < 1200) return;
+            lastReaction = now;
+            if (net.isHost) emit('react', { seat: net.mySeat, emoji });
+            else if (net.hostConn?.open) net.hostConn.send({ type: 'react', emoji });
+        }
+        function showReaction(seat, emoji) {
+            const el = document.getElementById(`player-${pos(seat)}`);
+            if (!el || !REACTIONS.includes(emoji)) return;
+            const b = document.createElement('div');
+            b.className = 'reaction-bubble';
+            b.textContent = emoji;
+            const dir = pos(seat) === 2 ? 1 : -1; // oberer Platz: nach unten, sonst wird die Blase abgeschnitten
+            if (dir > 0) b.style.top = '70%';
+            el.appendChild(b);
+            const anim = b.animate([
+                { transform: 'translate(-50%,0) scale(.4)', opacity: 0 },
+                { transform: `translate(-50%,${dir * 2.4}rem) scale(1.2)`, opacity: 1, offset: .25 },
+                { transform: `translate(-50%,${dir * 3.4}rem) scale(1)`, opacity: 0 }
+            ], { duration: 2000, easing: 'ease-out', fill: 'forwards' });
+            anim.onfinish = () => b.remove();
+            sfx('pop');
         }
 
         // Herzschlag: Verbindungsabbrüche (z. B. geschlossener Tab) werden nicht immer gemeldet.
@@ -954,6 +1218,7 @@
             switch (ev) {
                 case 'round': {
                     gameState.round = d.round; gameState.maxRounds = d.maxRounds; gameState.dealerIndex = d.dealer;
+                    if (d.round === 1) gameState.history = [];
                     gameState.phase = 'init'; gameState.currentTrick = []; gameState.leadSuit = null;
                     gameState.trumpCard = null; gameState.trumpSuit = null;
                     document.getElementById('scoreboard-modal').classList.add('hidden');
@@ -968,6 +1233,7 @@
                     });
                     sortHand(me().hand);
                     renderPlayerHand(false, true);
+                    sfx('deal');
                     document.getElementById('trump-card-container').innerHTML = '';
                     document.getElementById('no-trump-text').classList.add('hidden');
                     setActivePlayerUI(-1);
@@ -1007,6 +1273,7 @@
                     p.hand = p.hand.filter(c => c.id !== d.card.id);
                     if (d.seat === net.mySeat) renderPlayerHand();
                     playCardToTable(d.card, pos(d.seat));
+                    sfx('card');
                     gameState.currentTrick.push({ playerIndex: d.seat, card: d.card });
                     if (!gameState.leadSuit) {
                         if (d.card.value === 'W') gameState.leadSuit = 'W';
@@ -1018,6 +1285,7 @@
                     gameState.players[d.seat].tricks = d.tricks;
                     document.getElementById(`tricks-${pos(d.seat)}`).innerText = d.tricks;
                     setStatus(d.seat === net.mySeat ? 'Du gewinnst den Stich!' : `${d.name} gewinnt den Stich!`);
+                    sfx(d.seat === net.mySeat ? 'win' : 'trick');
                     const tableCards = [...document.querySelectorAll('#trick-zone .table-card')];
                     const winEntry = gameState.currentTrick.findIndex(t => t.playerIndex === d.seat);
                     if (tableCards[winEntry]) tableCards[winEntry].classList.add('winner');
@@ -1033,6 +1301,7 @@
                     break;
                 }
                 case 'roundEnd': renderRoundEnd(d); break;
+                case 'react': showReaction(d.seat, d.emoji); break;
             }
         }
 
@@ -1040,6 +1309,10 @@
             gameState.phase = 'round_end';
             setActivePlayerUI(-1);
             d.rows.forEach((r, i) => Object.assign(gameState.players[i], { bid: r.bid, tricks: r.tricks, roundScore: r.roundScore, score: r.score }));
+            gameState.history = gameState.history.filter(h => h.round !== d.round);
+            gameState.history.push({ round: d.round, rows: d.rows });
+            renderHistory();
+            sfx('end');
             const tbody = document.getElementById('score-table-body');
             tbody.innerHTML = '';
             document.getElementById('score-round-num').innerText = d.round;
@@ -1073,6 +1346,18 @@
             document.getElementById('scoreboard-modal').classList.remove('hidden');
         }
 
+        // Punkteverlauf aller Runden (ab Runde 2 sichtbar)
+        function renderHistory() {
+            const wrap = document.getElementById('score-history-wrap'), tbl = document.getElementById('score-history');
+            const h = gameState.history || [];
+            wrap.classList.toggle('hidden', h.length < 2);
+            if (h.length < 2) return;
+            const col = i => i === net.mySeat ? ' class="me-col"' : '';
+            const head = `<thead><tr><th>Runde</th>${gameState.players.map((p, i) => `<th${col(i)}>${esc(p.name)}</th>`).join('')}</tr></thead>`;
+            const body = h.map(r => `<tr><td>${r.round}</td>${r.rows.map((x, i) => `<td${col(i)}><b>${x.score}</b> <span class="${x.roundScore > 0 ? 'd-plus' : 'd-minus'}">${x.roundScore > 0 ? '+' : ''}${x.roundScore}</span></td>`).join('')}</tr>`).join('');
+            tbl.innerHTML = `${head}<tbody>${body}</tbody>`;
+        }
+
         // ---------- Spielstart ----------
         function enterArena() {
             if (!net.isHost) return;
@@ -1100,6 +1385,7 @@
             }
             applySeatNames();
             document.getElementById('lobby-screen').classList.add('hidden');
+            document.getElementById('reaction-bar').classList.remove('hidden');
         }
 
         function leaveToLobby() {
@@ -1205,6 +1491,11 @@
                 return { bid: p.bid, tricks: p.tricks, roundScore, score: p.score + roundScore };
             });
             emit('roundEnd', { round: gameState.round, maxRounds: gameState.maxRounds, rows });
+            rows.forEach((r, i) => {
+                if (gameState.players[i].kind !== 'bot' || Math.random() > .3) return;
+                const emoji = r.roundScore > 0 ? (r.tricks >= 3 ? '🔥' : '👏') : r.roundScore <= -20 ? '😮' : '😅';
+                setTimeout(() => { if (gameState.phase === 'round_end') emit('react', { seat: i, emoji }); }, 700 + Math.random() * 1600);
+            });
             const nextBtn = document.getElementById('next-round-btn');
             nextBtn.onclick = () => {
                 document.getElementById('scoreboard-modal').classList.add('hidden');
@@ -1236,9 +1527,19 @@
         function askRemote(seat, kind) {
             const g = [...net.guests.values()].find(x => x.seat === seat);
             if (!g || !g.conn.open) return Promise.resolve(null);
+            const id = ++net.askSeq;
+            const ask = { kind, seat, id, limit: TURN_LIMIT };
             return new Promise(resolve => {
-                net.pending[seat] = { kind, resolve };
-                g.conn.send({ type: 'ask', data: { kind, seat } });
+                const timer = setTimeout(() => {
+                    if (net.pending[seat]?.id !== id) return;
+                    delete net.pending[seat];
+                    const cur = [...net.guests.values()].find(x => x.seat === seat);
+                    try { if (cur?.conn.open) cur.conn.send({ type: 'cancel', data: { id } }); } catch (e) {}
+                    emit('status', { text: `${gameState.players[seat].name} war zu langsam – ein Bot entscheidet.` });
+                    resolve(null);
+                }, TURN_LIMIT);
+                net.pending[seat] = { kind, id, ask, resolve: v => { clearTimeout(timer); resolve(v); } };
+                g.conn.send({ type: 'ask', data: ask });
             });
         }
 
@@ -1246,21 +1547,69 @@
             const p = gameState.players[seat];
             if (kind === 'bid') {
                 await delay(1000 + Math.random() * 1000);
-                let bid = Math.floor(Math.random() * (gameState.round / 2 + 1));
-                if (p.hand.some(c => c.value === 'W')) bid++;
-                return Math.min(bid, gameState.round);
+                return botBid(p.hand);
             }
             if (kind === 'trump') {
                 await delay(1500);
-                return suits[Math.floor(Math.random() * suits.length)];
+                const weight = s => p.hand.filter(c => c.suit === s && c.value !== 'W' && c.value !== 'N').reduce((a, c) => a + 4 + parseInt(c.value, 10), 0);
+                return [...suits].sort((a, b) => weight(b) - weight(a) || Math.random() - .5)[0];
             }
             await delay(1200);
+            return botPlay(seat);
+        }
+
+        // Stärke einer Karte im aktuellen Stich (nur zum Sortieren)
+        function cardStrength(c) {
+            if (c.value === 'W') return 100;
+            if (c.value === 'N') return 0;
+            const v = parseInt(c.value, 10);
+            if (gameState.trumpSuit && c.suit === gameState.trumpSuit) return 60 + v;
+            if (gameState.leadSuit && c.suit === gameState.leadSuit) return 30 + v;
+            return v;
+        }
+
+        // Tipp: erwartete Stiche aus Zauberern, Trümpfen und hohen Karten schätzen
+        function botBid(hand) {
+            const trump = gameState.trumpSuit;
+            let e = 0;
+            for (const c of hand) {
+                if (c.value === 'W') { e += .95; continue; }
+                if (c.value === 'N') continue;
+                const v = parseInt(c.value, 10);
+                if (trump && c.suit === trump) e += v >= 11 ? .85 : v >= 8 ? .6 : v >= 5 ? .4 : .25;
+                else e += v === 13 ? .55 : v === 12 ? .4 : v === 11 ? .25 : v >= 9 ? .1 : 0;
+            }
+            if (gameState.round >= 6) e *= .92; // mit vielen Karten sind hohe Nicht-Trümpfe unsicherer
+            const bid = Math.round(e + (Math.random() - .5) * .4);
+            return Math.max(0, Math.min(gameState.round, bid));
+        }
+
+        // Spielen: gezielt den eigenen Tipp treffen
+        function botPlay(seat) {
+            const p = gameState.players[seat];
             const valid = getValidCards(p.hand);
-            return valid[Math.floor(Math.random() * valid.length)];
+            if (valid.length === 1) return valid[0];
+            const byStr = [...valid].sort((a, b) => cardStrength(a) - cardStrength(b));
+            const weakest = byStr[0], strongest = byStr[byStr.length - 1];
+            const need = p.bid - p.tricks;
+            const trick = gameState.currentTrick;
+            if (!trick.length) return need > 0 ? strongest : weakest;
+            const wins = c => determineTrickWinner([...trick, { playerIndex: seat, card: c }]) === seat;
+            const winners = byStr.filter(wins), losers = byStr.filter(c => !wins(c));
+            const isLast = trick.length === gameState.players.length - 1;
+            if (need > 0) {
+                if (!winners.length) return weakest;                          // chancenlos: kleinste Karte abwerfen
+                if (isLast) return winners[0];                                // als Letzter reicht die kleinste Gewinnkarte
+                const safe = winners.filter(c => cardStrength(c) >= 60);      // Zauberer/Trumpf halten eher
+                return safe.length ? safe[0] : winners[winners.length - 1];
+            }
+            if (losers.length) return losers[losers.length - 1];           // hohe Karte gefahrlos loswerden
+            return strongest;                                                 // muss gewinnen: die stärkste opfern
         }
 
         // Eingabe des Spielers an diesem Gerät (Host oder Gast)
         function localDecide(kind) {
+            sfx('turn');
             if (kind === 'bid') return getHumanBid(me().hand);
             if (kind === 'trump') {
                 document.getElementById('trump-select-modal').classList.remove('hidden');
@@ -1429,6 +1778,7 @@
                     `;
                     tbody.appendChild(tr);
                 });
+                renderHistory();
                 document.getElementById('next-round-btn').classList.add('hidden');
                 document.getElementById('close-score-btn').classList.remove('hidden');
                 document.getElementById('scoreboard-modal').classList.remove('hidden');
@@ -1469,6 +1819,8 @@
 
         window.onload = () => {
             initStarfield();
+            updateSoundBtn();
+            addEventListener('keydown', e => { if (e.key === 'Escape') closeRules(); });
             document.querySelectorAll('[data-suit-icon]').forEach(b => b.innerHTML = svgIcon(SUIT_ICONS[b.dataset.suitIcon]));
             const nameInput = document.getElementById('player-name');
             try { const saved = localStorage.getItem('mw-name'); if (saved) nameInput.value = saved; } catch (e) {}
@@ -1478,7 +1830,7 @@
                 clearTimeout(nameTimer);
                 nameTimer = setTimeout(() => {
                     if (net.isHost) publishLobby();
-                    else if (net.hostConn?.open) net.hostConn.send({ type: 'hello', name: getPlayerName() });
+                    else if (net.hostConn?.open) net.hostConn.send({ type: 'hello', name: getPlayerName(), token: myToken() });
                 }, 300);
             });
             document.getElementById('rounds-count').addEventListener('change', publishLobby);
