@@ -1054,8 +1054,8 @@
             });
             const last = d.round >= d.maxRounds;
             if (last) {
-                const winners = gameState.players.filter(p => p.score === best).map(p => p.name).join(' & ');
-                setStatus(`Spielende! ${winners} gewinnt mit ${best} Punkten.`);
+                const winners = gameState.players.filter(p => p.score === best).map(p => p.name);
+                setStatus(`Spielende! ${winners.join(' & ')} ${winners.length > 1 ? 'gewinnen' : 'gewinnt'} mit ${best} Punkten.`);
             } else setStatus('Runde beendet!');
             const nextBtn = document.getElementById('next-round-btn');
             nextBtn.classList.remove('hidden');
