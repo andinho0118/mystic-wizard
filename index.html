@@ -7,7 +7,7 @@
     <title>Mystic Wizard – Kartenspiel für alle</title>
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6960241732866883"
         crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -56,6 +56,9 @@
         .app-brand { font-family: 'Cinzel Decorative', serif; letter-spacing: .12em; color: var(--gold); text-shadow: 0 0 18px rgba(246,210,122,.35); }
         .brand-logo { width: 38px; height: 38px; border-radius: 12px; display:grid; place-items:center; background: radial-gradient(circle at 35% 30%, #6d4bd8, #24185e); border:1px solid rgba(246,210,122,.55); box-shadow: 0 0 18px rgba(139,92,246,.45); color: var(--gold); }
         .nav-subtitle { color: var(--text-soft); }
+        #next-round-btn:disabled { opacity: .65; cursor: default; filter: saturate(.6); }
+        .online-dot.wait { background: #fbbf24; box-shadow: 0 0 12px #fbbf24; }
+        .online-dot.off { background: #f87171; box-shadow: 0 0 12px #f87171; animation: none; }
         .online-dot { width: 9px; height: 9px; border-radius: 999px; background: var(--teal); box-shadow: 0 0 12px var(--teal); animation: pulse-dot 2.4s ease-in-out infinite; }
         @keyframes pulse-dot { 50% { box-shadow: 0 0 2px var(--teal); opacity:.7; } }
 
@@ -388,26 +391,21 @@
             <div class="brand-logo"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 1.5 6.2 17h11.6L12 1.5Z"/><path d="M3 18.2h18v2.6H3z"/><path d="m12 7.2.9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z" fill="#2a1450"/></svg></div>
             <div><div class="app-brand font-bold text-amber-300">Mystic Wizard</div><div class="nav-subtitle text-xs">Öffentliches Multiplayer-Kartenspiel</div></div>
         </div>
-        <div class="flex items-center gap-3 text-xs sm:text-sm"><span class="online-dot"></span><span style="color:var(--text-soft)">Online</span><button onclick="showLobby()" class="ghost-button rounded-lg px-3 py-2 hover:bg-white/10">Lobby</button></div>
+        <div class="flex items-center gap-3 text-xs sm:text-sm"><span class="online-dot wait" id="net-dot"></span><span id="net-status" style="color:var(--text-soft)">Verbinde…</span><button onclick="leaveToLobby()" class="ghost-button rounded-lg px-3 py-2 hover:bg-white/10">Lobby</button></div>
     </header>
 
     <!-- Multiplayer Lobby -->
     <div id="lobby-screen" class="fixed inset-0 z-[100] lobby-backdrop flex items-start justify-center p-4 overflow-y-auto">
         <div class="lobby-card w-full max-w-4xl rounded-3xl p-5 sm:p-8 my-auto">
             <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-7">
-                <div><p class="text-xs uppercase tracking-[.3em] text-amber-300/70 mb-2">Spielraum</p><h1 class="text-3xl sm:text-5xl font-bold text-amber-300">Bereit für die nächste Runde?</h1><p class="lobby-sub mt-3">Lade Freunde ein oder spiele direkt mit Bots.</p></div>
-                <div class="lobby-box rounded-2xl px-4 py-3 text-center sm:min-w-[230px]"><div class="text-xs text-indigo-100/60">Dein Name</div><input id="player-name" maxlength="20" placeholder="Name eingeben" aria-label="Dein Name" type="text" class="w-full mt-1 rounded-lg px-3 py-2 text-center"><div class="text-xs text-indigo-100/60 mt-3">Raumcode</div><div class="room-code text-xl font-bold text-amber-300">WIZ-7K2P</div><button onclick="copyRoomCode()" class="text-xs text-emerald-200 hover:text-white mt-1">Code kopieren</button><div class="room-join"><input id="join-room-code" maxlength="8" placeholder="WIZ-ABCD" aria-label="Raumcode eingeben"><button onclick="joinRoom()">Mit Raum verbinden →</button></div></div>
+                <div><p class="text-xs uppercase tracking-[.3em] text-amber-300/70 mb-2">Spielraum</p><h1 class="text-3xl sm:text-5xl font-bold text-amber-300">Bereit für die nächste Runde?</h1><p class="lobby-sub mt-3">Teile deinen Raumcode oder Einladungslink mit Freunden. Freie Plätze übernehmen Bots.</p></div>
+                <div class="lobby-box rounded-2xl px-4 py-3 text-center sm:min-w-[250px]"><div class="text-xs text-indigo-100/60">Dein Name</div><input id="player-name" maxlength="20" placeholder="Name eingeben" aria-label="Dein Name" type="text" class="w-full mt-1 rounded-lg px-3 py-2 text-center"><div class="text-xs text-indigo-100/60 mt-3">Dein Raumcode</div><div class="room-code text-xl font-bold text-amber-300">WIZ-····</div><div class="flex justify-center gap-4 mt-1"><button id="copy-code-btn" onclick="copyRoomCode()" class="text-xs text-emerald-200 hover:text-white">Code kopieren</button><button id="copy-link-btn" onclick="copyInviteLink()" class="text-xs text-emerald-200 hover:text-white">Einladungslink</button></div><div class="room-join"><input id="join-room-code" maxlength="8" placeholder="WIZ-ABCD" aria-label="Raumcode eines Freundes"><button onclick="joinRoom()">Mit Raum verbinden →</button><div id="join-msg" class="text-xs mt-2 hidden" role="status"></div></div></div>
             </div>
             <div class="grid lg:grid-cols-[1.25fr_.75fr] gap-5">
-                <section><div class="flex items-center justify-between mb-3"><h2 class="font-bold text-xl">Spieler <span class="text-sm font-normal text-indigo-100/60">(2/4 bereit)</span></h2><span class="text-xs rounded-full bg-teal-300/10 text-teal-200 border border-teal-300/30 px-3 py-1">Öffentlicher Raum</span></div>
-                    <div class="grid sm:grid-cols-2 gap-3">
-                        <div class="player-slot ready rounded-2xl p-4 flex items-center gap-3"><div class="avatar">A</div><div class="flex-1"><div class="font-bold">Arni</div><div class="text-xs text-indigo-200/70">Du · bereit</div></div><span class="text-emerald-300">✓</span></div>
-                        <div class="player-slot ready rounded-2xl p-4 flex items-center gap-3"><div class="avatar bg-gradient-to-br from-sky-400 to-blue-700">M</div><div class="flex-1"><div class="font-bold">Mira</div><div class="text-xs text-indigo-200/70">Freundin · bereit</div></div><span class="text-emerald-300">✓</span></div>
-                        <div id="slot-3" class="player-slot rounded-2xl p-4 flex items-center gap-3"><div class="avatar bg-white/10 text-white/50">+</div><div class="flex-1"><div class="font-bold text-white/70">Freier Platz</div><div class="text-xs text-indigo-200/60">Warte auf Spieler…</div></div><button onclick="addLobbyBot(3)" class="text-xs text-amber-300 hover:text-white">Bot hinzufügen</button></div>
-                        <div id="slot-4" class="player-slot rounded-2xl p-4 flex items-center gap-3"><div class="avatar bg-white/10 text-white/50">+</div><div class="flex-1"><div class="font-bold text-white/70">Freier Platz</div><div class="text-xs text-indigo-200/60">Warte auf Spieler…</div></div><button onclick="addLobbyBot(4)" class="text-xs text-amber-300 hover:text-white">Bot hinzufügen</button></div>
-                    </div>
+                <section><div class="flex items-center justify-between mb-3"><h2 class="font-bold text-xl">Spieler <span id="lobby-count" class="text-sm font-normal text-indigo-100/60">(1/4 Spieler)</span></h2><span id="lobby-badge" class="text-xs rounded-full bg-teal-300/10 text-teal-200 border border-teal-300/30 px-3 py-1">Dein Raum</span></div>
+                    <div id="lobby-slots" class="grid sm:grid-cols-2 gap-3"></div>
                 </section>
-                <aside class="lobby-box rounded-2xl p-4 sm:p-5"><h2 class="font-bold text-xl mb-4">Spieloptionen</h2><label class="flex items-center justify-between gap-3 mb-4"><span><span class="block font-bold">Mit Bots auffüllen</span><span class="text-xs text-indigo-100/60">Freie Plätze werden automatisch besetzt</span></span><input id="fill-bots" type="checkbox" checked class="toggle"></label><label class="flex items-center justify-between gap-3 mb-4"><span><span class="block font-bold">Rundenanzahl</span><span class="text-xs text-indigo-100/60">1 bis 15 Runden auswählbar</span></span><select id="rounds-count" class="rounded-lg px-3 py-2"><option value="1">1</option><option value="5">5</option><option value="10">10</option><option value="15" selected>15</option></select></label><label class="flex items-center justify-between gap-3 mb-5"><span><span class="block font-bold">Schnellmodus</span><span class="text-xs text-indigo-100/60">Kürzere Animationen</span></span><input id="fast-mode" type="checkbox" class="toggle"></label><button onclick="enterArena()" class="app-button w-full rounded-xl py-3 font-bold text-lg">Arena betreten →</button><p class="text-center text-xs text-indigo-100/50 mt-3">Öffentlicher Multiplayer-Modus · für alle zugänglich</p></aside>
+                <aside class="lobby-box rounded-2xl p-4 sm:p-5"><h2 class="font-bold text-xl mb-4">Spieloptionen</h2><label class="flex items-center justify-between gap-3 mb-4"><span><span class="block font-bold">Rundenanzahl</span><span class="text-xs text-indigo-100/60">1 bis 15 Runden auswählbar</span></span><select id="rounds-count" class="rounded-lg px-3 py-2"><option value="1">1</option><option value="5">5</option><option value="10">10</option><option value="15" selected>15</option></select></label><label class="flex items-center justify-between gap-3 mb-5"><span><span class="block font-bold">Schnellmodus</span><span class="text-xs text-indigo-100/60">Kürzere Wartezeiten</span></span><input id="fast-mode" type="checkbox" class="toggle"></label><button id="start-btn" onclick="enterArena()" class="app-button w-full rounded-xl py-3 font-bold text-lg disabled:opacity-60 disabled:cursor-not-allowed">Spiel starten →</button><p id="start-hint" class="text-center text-xs text-indigo-100/50 mt-3">Freie Plätze werden mit Bots besetzt.</p></aside>
             </div>
             <div class="ad-container mt-6 rounded-2xl p-3 overflow-hidden" aria-label="Werbung">
                 <div class="text-center text-xs uppercase tracking-[.25em] text-amber-200/60 mb-2">Werbung</div>
@@ -546,10 +544,10 @@
             maxRounds: 15, // 60 Karten / 4 Spieler
             deck: [],
             players: [
-                { id: 0, name: 'Du', isHuman: true, hand: [], tricks: 0, bid: -1, score: 0, roundScore: 0 },
-                { id: 1, name: 'Bot Links', isHuman: false, hand: [], tricks: 0, bid: -1, score: 0, roundScore: 0 },
-                { id: 2, name: 'Bot Oben', isHuman: false, hand: [], tricks: 0, bid: -1, score: 0, roundScore: 0 },
-                { id: 3, name: 'Bot Rechts', isHuman: false, hand: [], tricks: 0, bid: -1, score: 0, roundScore: 0 }
+                { id: 0, name: 'Du', kind: 'local', hand: [], tricks: 0, bid: -1, score: 0, roundScore: 0 },
+                { id: 1, name: 'Bot Links', kind: 'bot', hand: [], tricks: 0, bid: -1, score: 0, roundScore: 0 },
+                { id: 2, name: 'Bot Oben', kind: 'bot', hand: [], tricks: 0, bid: -1, score: 0, roundScore: 0 },
+                { id: 3, name: 'Bot Rechts', kind: 'bot', hand: [], tricks: 0, bid: -1, score: 0, roundScore: 0 }
             ],
             dealerIndex: 3, // Startet bei 3, damit Spieler 0 in Runde 1 anfängt
             currentPlayerIndex: 0,
@@ -660,102 +658,616 @@
             }
         }
 
+        // ================= Multiplayer (PeerJS, Host-gesteuert) =================
+        // Der Host führt das Spiel; Gäste spiegeln die Ereignisse und schicken nur ihre Entscheidungen.
+        const PEER_PREFIX = 'mystic-wizard-v1-';
+        const BOT_NAMES = ['Bot Luna', 'Bot Noah', 'Bot Mira'];
+        const SUIT_NAMES = { blue: 'Blau', green: 'Grün', red: 'Rot', yellow: 'Gelb' };
+        const net = { peer: null, isHost: true, joined: false, hostConn: null, guests: new Map(), mySeat: 0, started: false, pending: {}, code: '' };
+        let lobbyState = { seats: [], rounds: 15 };
+
+        const pos = seat => (seat - net.mySeat + 4) % 4;              // Sitz → Bildschirmposition (0 = unten)
+        const me = () => gameState.players[net.mySeat];
+        const hostPeerId = code => PEER_PREFIX + code.toLowerCase();
+        const speed = () => document.getElementById('fast-mode')?.checked ? 0.45 : 1;
+        const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const cleanName = s => String(s || '').replace(/\s+/g, ' ').trim().slice(0, 20) || 'Gast';
+
+        function getPlayerName() {
+            return (document.getElementById('player-name')?.value || '').trim().slice(0, 20);
+        }
+        function requireName() {
+            const name = getPlayerName();
+            const input = document.getElementById('player-name');
+            if (!name) { input?.focus(); input?.setCustomValidity('Bitte zuerst deinen Namen eingeben.'); input?.reportValidity(); return ''; }
+            input?.setCustomValidity('');
+            try { localStorage.setItem('mw-name', name); } catch (e) {}
+            return name;
+        }
+
+        function setNet(state, text) {
+            const dot = document.getElementById('net-dot'), label = document.getElementById('net-status');
+            if (dot) dot.className = 'online-dot' + (state === 'on' ? '' : state === 'off' ? ' off' : ' wait');
+            if (label) label.textContent = text;
+        }
+        function showJoinMsg(text, kind = 'error') {
+            const el = document.getElementById('join-msg');
+            if (!el) return;
+            el.textContent = text;
+            el.classList.toggle('hidden', !text);
+            el.style.color = kind === 'error' ? '#fda4af' : 'var(--text-soft)';
+        }
+
+        function destroyPeer() {
+            net.joined = false;
+            if (net.peer && !net.peer.destroyed) net.peer.destroy();
+            net.peer = null; net.hostConn = null;
+        }
+
+        function createRoomCode() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let suffix = '';
+            for (let i = 0; i < 4; i++) suffix += chars[Math.floor(Math.random() * chars.length)];
+            net.code = `WIZ-${suffix}`;
+            const codeElement = document.querySelector('.room-code');
+            if (codeElement) codeElement.textContent = net.code;
+            return net.code;
+        }
+
+        // ---------- Host ----------
+        function startHosting() {
+            destroyPeer();
+            net.isHost = true; net.mySeat = 0; net.started = false; net.guests.clear(); net.pending = {};
+            createRoomCode();
+            publishLobby();
+            if (!window.Peer) { setNet('off', 'Offline'); return; }
+            setNet('wait', 'Verbinde…');
+            const peer = net.peer = new Peer(hostPeerId(net.code), { debug: 0 });
+            peer.on('open', () => setNet('on', 'Online'));
+            peer.on('connection', onGuestConnection);
+            peer.on('disconnected', () => {
+                if (peer.destroyed) return;
+                setNet('wait', 'Verbinde…');
+                setTimeout(() => { if (!peer.destroyed && peer.disconnected) peer.reconnect(); }, 1500);
+            });
+            peer.on('error', err => {
+                if (peer !== net.peer) return;
+                if (err.type === 'unavailable-id' && !net.started) { startHosting(); return; }
+                if (['network', 'server-error', 'socket-error', 'socket-closed', 'browser-incompatible'].includes(err.type)) setNet('off', 'Offline');
+            });
+        }
+
+        function onGuestConnection(conn) {
+            conn.on('data', msg => handleGuestMessage(conn, msg));
+            conn.on('close', () => onGuestLeft(conn.peer));
+            conn.on('error', () => onGuestLeft(conn.peer));
+        }
+
+        function handleGuestMessage(conn, msg) {
+            if (!msg || typeof msg !== 'object') return;
+            const seen = net.guests.get(conn.peer);
+            if (seen) seen.last = Date.now();
+            if (msg.type === 'bye') { onGuestLeft(conn.peer); return; }
+            if (msg.type === 'hello') {
+                const name = cleanName(msg.name);
+                const known = net.guests.get(conn.peer);
+                if (known) { known.name = name; if (!net.started) publishLobby(); return; }
+                const reject = reason => { conn.send({ type: 'reject', reason }); setTimeout(() => conn.close(), 400); };
+                if (net.started) return reject('In diesem Raum läuft bereits ein Spiel.');
+                const used = new Set([...net.guests.values()].map(g => g.seat));
+                const seat = [1, 2, 3].find(s => !used.has(s));
+                if (!seat) return reject('Der Raum ist voll (4 Spieler).');
+                net.guests.set(conn.peer, { conn, seat, name, last: Date.now() });
+                conn.send({ type: 'welcome', data: { seat, code: net.code } });
+                publishLobby();
+            } else if (msg.type === 'act') {
+                const g = net.guests.get(conn.peer);
+                const pend = g && net.pending[g.seat];
+                if (pend && msg.data && pend.kind === msg.data.kind) { delete net.pending[g.seat]; pend.resolve(msg.data.value); }
+            }
+        }
+
+        function onGuestLeft(peerId) {
+            const g = net.guests.get(peerId);
+            if (!g) return;
+            net.guests.delete(peerId);
+            try { g.conn.close(); } catch (e) {}
+            if (!net.started) { publishLobby(); return; }
+            const p = gameState.players[g.seat];
+            p.kind = 'bot';
+            p.name = `${g.name} (Bot)`;
+            emit('seat', { seat: g.seat, name: p.name });
+            emit('status', { text: `${g.name} hat das Spiel verlassen – ein Bot übernimmt.` });
+            const pend = net.pending[g.seat];
+            if (pend) { delete net.pending[g.seat]; pend.resolve(null); }
+        }
+
+        function computeLobby() {
+            const seats = [{ name: getPlayerName() || 'Host', kind: 'host' }, null, null, null];
+            for (const g of net.guests.values()) seats[g.seat] = { name: g.name, kind: 'guest' };
+            return { seats, rounds: Number.parseInt(document.getElementById('rounds-count')?.value || '15', 10) };
+        }
+        function publishLobby() {
+            if (!net.isHost) return;
+            lobbyState = computeLobby();
+            renderLobby();
+            sendAll({ type: 'lobby', data: lobbyState });
+        }
+
+        const SEAT_COLORS = ['linear-gradient(135deg,#f6d27a,#b9772a)', 'linear-gradient(135deg,#5eead4,#0f766e)', 'linear-gradient(135deg,#c4b5fd,#6d28d9)', 'linear-gradient(135deg,#f9a8d4,#be185d)'];
+        function renderLobby() {
+            const box = document.getElementById('lobby-slots');
+            if (!box) return;
+            let n = 0;
+            box.innerHTML = lobbyState.seats.map((s, i) => {
+                if (!s) return `<div class="player-slot rounded-2xl p-4 flex items-center gap-3"><div class="avatar bg-white/10 text-white/50">+</div><div class="flex-1"><div class="font-bold text-white/70">Freier Platz</div><div class="text-xs text-indigo-200/60">Wartet auf Spieler · sonst Bot</div></div></div>`;
+                n++;
+                const role = (s.kind === 'host' ? 'Host' : 'Gast') + (i === net.mySeat ? ' · Du' : '');
+                return `<div class="player-slot ready rounded-2xl p-4 flex items-center gap-3"><div class="avatar" style="background:${SEAT_COLORS[i]}">${esc((s.name[0] || '?').toUpperCase())}</div><div class="flex-1 min-w-0"><div class="font-bold truncate">${esc(s.name)}</div><div class="text-xs text-indigo-200/70">${role} · bereit</div></div><span class="text-emerald-300">✓</span></div>`;
+            }).join('');
+            document.getElementById('lobby-count').textContent = `(${n}/4 Spieler)`;
+            const rounds = document.getElementById('rounds-count');
+            const start = document.getElementById('start-btn');
+            const hint = document.getElementById('start-hint');
+            const badge = document.getElementById('lobby-badge');
+            if (net.isHost) {
+                rounds.disabled = false;
+                start.disabled = false; start.textContent = 'Spiel starten →';
+                hint.textContent = n < 4 ? `Freie Plätze (${4 - n}) werden mit Bots besetzt.` : 'Alle Plätze sind besetzt.';
+                badge.textContent = n > 1 ? 'Du bist Host' : 'Dein Raum';
+            } else {
+                rounds.value = String(lobbyState.rounds); rounds.disabled = true;
+                start.disabled = true; start.textContent = 'Warte auf den Host…';
+                hint.textContent = 'Der Host startet das Spiel.';
+                badge.textContent = 'Verbunden';
+            }
+        }
+
+        // ---------- Gast ----------
+        function joinRoom(codeArg) {
+            const input = document.getElementById('join-room-code');
+            const requested = String(codeArg || input?.value || '').trim().toUpperCase();
+            if (!/^WIZ-[A-Z0-9]{4}$/.test(requested)) { showJoinMsg('Bitte einen Code wie WIZ-ABCD eingeben.'); return; }
+            if (net.isHost && requested === net.code) { showJoinMsg('Das ist dein eigener Raum – teile den Code mit Freunden.'); return; }
+            if (!requireName()) return;
+            if (!window.Peer) { showJoinMsg('Online-Modus ist gerade nicht verfügbar.'); return; }
+            showJoinMsg('Verbinde…', 'info');
+            setNet('wait', 'Verbinde…');
+            destroyPeer();
+            net.isHost = false; net.started = false; net.guests.clear();
+            const peer = net.peer = new Peer({ debug: 0 });
+            let settled = false;
+            const fail = text => {
+                if (settled) return;
+                settled = true; clearTimeout(timer);
+                startHosting();
+                showJoinMsg(text);
+            };
+            const timer = setTimeout(() => fail('Raum nicht gefunden. Ist der Code richtig?'), 12000);
+            peer.on('error', err => {
+                if (peer !== net.peer) return;
+                fail(err.type === 'peer-unavailable' ? 'Raum nicht gefunden. Ist der Code richtig?' : 'Verbindung fehlgeschlagen. Bitte erneut versuchen.');
+            });
+            peer.on('open', () => {
+                const conn = peer.connect(hostPeerId(requested), { reliable: true, serialization: 'json' });
+                net.hostConn = conn;
+                conn.on('open', () => conn.send({ type: 'hello', name: getPlayerName() }));
+                conn.on('data', msg => {
+                    if (!msg || typeof msg !== 'object') return;
+                    net.lastHost = Date.now();
+                    if (msg.type === 'ping') { conn.send({ type: 'pong' }); return; }
+                    if (msg.type === 'bye') { onHostLost(); return; }
+                    if (msg.type === 'welcome') {
+                        settled = true; clearTimeout(timer);
+                        net.joined = true; net.lastHost = Date.now(); net.mySeat = msg.data.seat; net.code = requested;
+                        document.querySelector('.room-code').textContent = requested;
+                        setNet('on', 'Online');
+                        showJoinMsg(`Verbunden mit ${requested}.`, 'info');
+                        try { history.replaceState(null, '', `${location.pathname}?room=${requested}`); } catch (e) {}
+                        renderLobby();
+                    } else if (msg.type === 'reject') {
+                        fail(msg.reason || 'Beitritt nicht möglich.');
+                    } else handleHostMessage(msg);
+                });
+                conn.on('close', onHostLost);
+            });
+        }
+
+        function onHostLost() {
+            if (!net.joined) return;
+            net.joined = false;
+            alert('Die Verbindung zum Host wurde getrennt.');
+            location.href = location.pathname;
+        }
+
+        async function handleHostMessage(msg) {
+            if (msg.type === 'lobby') { lobbyState = msg.data; renderLobby(); }
+            else if (msg.type === 'start') onStart(msg.data);
+            else if (msg.type === 'ev') applyEvent(msg.ev, msg.data);
+            else if (msg.type === 'ask') {
+                const { kind } = msg.data;
+                const v = await localDecide(kind);
+                if (net.hostConn?.open) net.hostConn.send({ type: 'act', data: { kind, value: kind === 'play' ? v.id : v } });
+            }
+        }
+
+        // Herzschlag: Verbindungsabbrüche (z. B. geschlossener Tab) werden nicht immer gemeldet.
+        const HEARTBEAT_TIMEOUT = 10000;
+        setInterval(() => {
+            const now = Date.now();
+            if (net.isHost) {
+                for (const [peerId, g] of net.guests) {
+                    if (now - g.last > HEARTBEAT_TIMEOUT) onGuestLeft(peerId);
+                    else { try { if (g.conn.open) g.conn.send({ type: 'ping' }); } catch (e) {} }
+                }
+            } else if (net.joined && now - (net.lastHost || now) > HEARTBEAT_TIMEOUT) {
+                onHostLost();
+            }
+        }, 3000);
+        addEventListener('pagehide', () => {
+            try {
+                if (net.isHost) sendAll({ type: 'bye' });
+                else if (net.hostConn?.open) net.hostConn.send({ type: 'bye' });
+            } catch (e) {}
+        });
+
+        // ---------- Nachrichten ----------
+        function sendAll(msg) {
+            for (const g of net.guests.values()) {
+                try { if (g.conn.open) g.conn.send(sanitize(msg, g.seat)); } catch (e) {}
+            }
+        }
+        // Jeder Gast bekommt nur seine eigenen Handkarten.
+        function sanitize(msg, seat) {
+            if (msg.type === 'ev' && msg.ev === 'round') return { ...msg, data: { ...msg.data, hands: { [seat]: msg.data.hands[seat] } } };
+            return msg;
+        }
+        function emit(ev, data) {
+            applyEvent(ev, data);
+            if (net.isHost) sendAll({ type: 'ev', ev, data });
+        }
+
+        // ---------- Darstellung (läuft bei Host und Gästen) ----------
+        function sortHand(hand) {
+            const order = { blue: 1, green: 2, red: 3, yellow: 4 };
+            hand.sort((a, b) => {
+                if (a.value === 'W') return 1; if (b.value === 'W') return -1;
+                if (a.value === 'N') return -1; if (b.value === 'N') return 1;
+                if (a.suit !== b.suit) return order[a.suit] - order[b.suit];
+                return parseInt(a.value) - parseInt(b.value);
+            });
+        }
+
+        function applySeatNames() {
+            gameState.players.forEach((p, i) => {
+                const seatEl = document.getElementById(`player-${pos(i)}`);
+                if (!seatEl) return;
+                seatEl.querySelector('.seat-name').textContent = p.name;
+                seatEl.querySelector('.avatar').textContent = (p.name[0] || '?').toUpperCase();
+            });
+        }
+
+        function applyEvent(ev, d) {
+            switch (ev) {
+                case 'round': {
+                    gameState.round = d.round; gameState.maxRounds = d.maxRounds; gameState.dealerIndex = d.dealer;
+                    gameState.phase = 'init'; gameState.currentTrick = []; gameState.leadSuit = null;
+                    gameState.trumpCard = null; gameState.trumpSuit = null;
+                    document.getElementById('scoreboard-modal').classList.add('hidden');
+                    document.getElementById('ui-round').innerText = `${d.round}/${d.maxRounds}`;
+                    document.getElementById('trick-zone').innerHTML = '';
+                    gameState.players.forEach((p, i) => {
+                        p.hand = d.hands[i] ? [...d.hands[i]] : [];
+                        p.tricks = 0; p.bid = -1; p.roundScore = 0;
+                        if (d.scores) p.score = d.scores[i];
+                        document.getElementById(`bid-${pos(i)}`).innerText = '-';
+                        document.getElementById(`tricks-${pos(i)}`).innerText = '0';
+                    });
+                    sortHand(me().hand);
+                    renderPlayerHand(false, true);
+                    document.getElementById('trump-card-container').innerHTML = '';
+                    document.getElementById('no-trump-text').classList.add('hidden');
+                    setActivePlayerUI(-1);
+                    setStatus(`Runde ${d.round} – Karten werden ausgeteilt...`);
+                    break;
+                }
+                case 'trump': {
+                    gameState.trumpCard = d.card; gameState.trumpSuit = d.suit;
+                    const t = document.getElementById('trump-card-container');
+                    t.innerHTML = '';
+                    document.getElementById('trump-select-modal').classList.add('hidden');
+                    if (!d.card) { document.getElementById('no-trump-text').classList.remove('hidden'); break; }
+                    document.getElementById('no-trump-text').classList.add('hidden');
+                    t.appendChild(createCardElement(d.card));
+                    if (d.chosen && d.suit) {
+                        const overlay = document.createElement('div');
+                        overlay.style.cssText = `position:absolute;inset:0;z-index:6;display:grid;place-items:center;background:${SUIT_HEX[d.suit]}cc;color:${d.suit === 'yellow' ? '#2a1606' : '#fff'};font-weight:800;font-size:1.3em;text-shadow:0 1px 3px rgba(0,0,0,.4);`;
+                        overlay.innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;gap:.2em"><span style="width:2.2em;height:2.2em;display:block">${svgIcon(SUIT_ICONS[d.suit])}</span>${SUIT_NAMES[d.suit]}</div>`;
+                        t.firstChild.appendChild(overlay);
+                    }
+                    break;
+                }
+                case 'status': setStatus(d.seat === net.mySeat && d.me ? d.me : d.text); break;
+                case 'active': setActivePlayerUI(d.seat < 0 ? -1 : pos(d.seat)); break;
+                case 'phase': gameState.phase = d.phase; break;
+                case 'seat': gameState.players[d.seat].name = d.name; applySeatNames(); break;
+                case 'bid':
+                    gameState.players[d.seat].bid = d.bid;
+                    document.getElementById(`bid-${pos(d.seat)}`).innerText = d.bid;
+                    break;
+                case 'clearTrick':
+                    gameState.currentTrick = []; gameState.leadSuit = null;
+                    document.getElementById('trick-zone').innerHTML = '';
+                    break;
+                case 'play': {
+                    const p = gameState.players[d.seat];
+                    p.hand = p.hand.filter(c => c.id !== d.card.id);
+                    if (d.seat === net.mySeat) renderPlayerHand();
+                    playCardToTable(d.card, pos(d.seat));
+                    gameState.currentTrick.push({ playerIndex: d.seat, card: d.card });
+                    if (!gameState.leadSuit) {
+                        if (d.card.value === 'W') gameState.leadSuit = 'W';
+                        else if (d.card.value !== 'N') gameState.leadSuit = d.card.suit;
+                    }
+                    break;
+                }
+                case 'trickWin': {
+                    gameState.players[d.seat].tricks = d.tricks;
+                    document.getElementById(`tricks-${pos(d.seat)}`).innerText = d.tricks;
+                    setStatus(d.seat === net.mySeat ? 'Du gewinnst den Stich!' : `${d.name} gewinnt den Stich!`);
+                    const tableCards = [...document.querySelectorAll('#trick-zone .table-card')];
+                    const winEntry = gameState.currentTrick.findIndex(t => t.playerIndex === d.seat);
+                    if (tableCards[winEntry]) tableCards[winEntry].classList.add('winner');
+                    setTimeout(() => {
+                        const off = SEAT_OFFSETS[pos(d.seat)];
+                        tableCards.forEach((c, i) => {
+                            c.animate([
+                                { transform: c.style.transform, opacity: 1 },
+                                { transform: `translate(-50%,-50%) translate(${off.x * 2.4}px, ${off.y * 2.4}px) scale(.45) rotate(${i * 8}deg)`, opacity: 0 }
+                            ], { duration: reduceMotion ? 1 : 520, delay: i * 40, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' });
+                        });
+                    }, d.wait || 900);
+                    break;
+                }
+                case 'roundEnd': renderRoundEnd(d); break;
+            }
+        }
+
+        function renderRoundEnd(d) {
+            gameState.phase = 'round_end';
+            setActivePlayerUI(-1);
+            d.rows.forEach((r, i) => Object.assign(gameState.players[i], { bid: r.bid, tricks: r.tricks, roundScore: r.roundScore, score: r.score }));
+            const tbody = document.getElementById('score-table-body');
+            tbody.innerHTML = '';
+            document.getElementById('score-round-num').innerText = d.round;
+            const best = Math.max(...gameState.players.map(p => p.score));
+            gameState.players.forEach((p, i) => {
+                const isMe = i === net.mySeat;
+                const tr = document.createElement('tr');
+                tr.className = (isMe ? 'me ' : '') + (p.score === best ? 'leader' : '');
+                tr.innerHTML = `
+                    <td class="p-3 font-bold">${esc(p.name)} ${isMe ? '<span class="chip">Du</span>' : ''}</td>
+                    <td class="p-3 text-center text-sm"><span style="color:var(--text-soft)">Tipp ${p.bid} · Stiche ${p.tricks}</span><br><span class="${p.roundScore > 0 ? 'text-teal-300' : 'text-rose-400'} font-bold text-base">${p.roundScore > 0 ? '+' : ''}${p.roundScore}</span></td>
+                    <td class="p-3 text-right font-bold text-2xl" style="color:var(--gold)">${p.score}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+            const last = d.round >= d.maxRounds;
+            if (last) {
+                const winners = gameState.players.filter(p => p.score === best).map(p => p.name).join(' & ');
+                setStatus(`Spielende! ${winners} gewinnt mit ${best} Punkten.`);
+            } else setStatus('Runde beendet!');
+            const nextBtn = document.getElementById('next-round-btn');
+            nextBtn.classList.remove('hidden');
+            document.getElementById('close-score-btn').classList.add('hidden');
+            if (net.isHost) {
+                nextBtn.disabled = false;
+                nextBtn.innerText = last ? 'Neues Spiel starten' : 'Nächste Runde starten';
+            } else {
+                nextBtn.disabled = true;
+                nextBtn.innerText = 'Warte auf den Host…';
+            }
+            document.getElementById('scoreboard-modal').classList.remove('hidden');
+        }
+
+        // ---------- Spielstart ----------
+        function enterArena() {
+            if (!net.isHost) return;
+            const name = requireName();
+            if (!name) return;
+            const seats = computeLobby().seats;
+            let b = 0;
+            gameState.players = seats.map((s, i) => ({
+                id: i, name: i === 0 ? name : s ? s.name : BOT_NAMES[b++],
+                kind: i === 0 ? 'local' : s ? 'remote' : 'bot',
+                hand: [], tricks: 0, bid: -1, score: 0, roundScore: 0
+            }));
+            const roster = gameState.players.map(p => ({ name: p.name, bot: p.kind === 'bot' }));
+            net.started = true;
+            for (const g of net.guests.values()) { try { g.conn.send({ type: 'start', data: { seat: g.seat, roster } }); } catch (e) {} }
+            onStart({ seat: 0, roster });
+            startGame();
+        }
+
+        function onStart({ seat, roster }) {
+            net.mySeat = seat; net.started = true;
+            if (!net.isHost) {
+                gameState.players = roster.map((r, i) => ({ id: i, name: r.name, kind: i === seat ? 'local' : r.bot ? 'bot' : 'remote', hand: [], tricks: 0, bid: -1, score: 0, roundScore: 0 }));
+                setStatus('Das Spiel beginnt…');
+            }
+            applySeatNames();
+            document.getElementById('lobby-screen').classList.add('hidden');
+        }
+
+        function leaveToLobby() {
+            if (net.started && !confirm('Spiel verlassen und zurück zur Lobby?')) return;
+            location.href = location.pathname;
+        }
+
+        function copyRoomCode() {
+            if (navigator.clipboard) navigator.clipboard.writeText(net.code);
+            const btn = document.getElementById('copy-code-btn');
+            if (btn) { btn.innerText = 'Kopiert ✓'; setTimeout(() => btn.innerText = 'Code kopieren', 1400); }
+        }
+        function copyInviteLink() {
+            const link = `${location.origin}${location.pathname}?room=${net.code}`;
+            if (navigator.share && matchMedia('(pointer: coarse)').matches) { navigator.share({ title: 'Mystic Wizard', text: 'Spiel mit mir Mystic Wizard!', url: link }).catch(() => {}); return; }
+            if (navigator.clipboard) navigator.clipboard.writeText(link);
+            const btn = document.getElementById('copy-link-btn');
+            if (btn) { btn.innerText = 'Link kopiert ✓'; setTimeout(() => btn.innerText = 'Einladungslink', 1400); }
+        }
+
+        // ================= Spielablauf (nur beim Host) =================
         async function startGame() {
             gameState.round = 1;
-            const roundsInput = document.getElementById('rounds-count');
-            const selectedRounds = Number.parseInt(roundsInput?.value || '15', 10);
+            const selectedRounds = Number.parseInt(document.getElementById('rounds-count')?.value || '15', 10);
             gameState.maxRounds = Number.isFinite(selectedRounds) ? Math.min(15, Math.max(1, selectedRounds)) : 15;
             gameState.players.forEach(p => p.score = 0);
+            gameState.dealerIndex = 3; // Spieler 0 beginnt in Runde 1
             await startRound();
         }
 
         async function startRound() {
-            gameState.phase = 'init';
-            document.getElementById('ui-round').innerText = `${gameState.round}/${gameState.maxRounds}`;
-            document.getElementById('trick-zone').innerHTML = '';
-            
-            // Reset Player Round Stats
-            gameState.players.forEach(p => {
-                p.hand = [];
-                p.tricks = 0;
-                p.bid = -1;
-                p.roundScore = 0;
-                document.getElementById(`bid-${p.id}`).innerText = '-';
-                document.getElementById(`tricks-${p.id}`).innerText = '0';
-            });
-
             gameState.dealerIndex = (gameState.dealerIndex + 1) % 4;
-            gameState.currentPlayerIndex = (gameState.dealerIndex + 1) % 4;
-            
             initDeck();
-            
-            // Austeilen
-            setStatus(`Runde ${gameState.round} - Karten werden ausgeteilt...`);
-            setActivePlayerUI(-1);
-            
+            const hands = { 0: [], 1: [], 2: [], 3: [] };
             for (let i = 0; i < gameState.round; i++) {
-                for (let p = 0; p < 4; p++) {
-                    const targetPlayer = (gameState.dealerIndex + 1 + p) % 4;
-                    gameState.players[targetPlayer].hand.push(gameState.deck.pop());
-                }
+                for (let p = 0; p < 4; p++) hands[(gameState.dealerIndex + 1 + p) % 4].push(gameState.deck.pop());
             }
-            
-            // Hand sortieren (nur für Human)
-            const sortOrder = { 'blue':1, 'green':2, 'red':3, 'yellow':4 };
-            gameState.players[0].hand.sort((a, b) => {
-                if (a.value === 'W') return 1; if (b.value === 'W') return -1;
-                if (a.value === 'N') return -1; if (b.value === 'N') return 1;
-                if (a.suit !== b.suit) return sortOrder[a.suit] - sortOrder[b.suit];
-                return parseInt(a.value) - parseInt(b.value);
-            });
+            emit('round', { round: gameState.round, maxRounds: gameState.maxRounds, dealer: gameState.dealerIndex, hands, scores: gameState.players.map(p => p.score) });
+            await delay(400);
 
-            renderPlayerHand(false, true);
-
-            // Trumpf bestimmen
-            const tContainer = document.getElementById('trump-card-container');
-            tContainer.innerHTML = '';
-            gameState.trumpCard = null;
-            gameState.trumpSuit = null;
-
-            if (gameState.deck.length > 0) {
-                gameState.trumpCard = gameState.deck.pop();
-                document.getElementById('no-trump-text').classList.add('hidden');
-                tContainer.appendChild(createCardElement(gameState.trumpCard));
-                
-                if (gameState.trumpCard.value === 'N') {
-                    gameState.trumpSuit = null;
-                    setStatus("Narr aufgedeckt! Kein Trumpf diese Runde.");
-                    await delay(2000);
-                } else if (gameState.trumpCard.value === 'W') {
-                    const dealer = gameState.players[gameState.dealerIndex];
-                    setStatus(`${dealer.name} muss Trumpffarbe wählen (Zauberer aufgedeckt)`);
-                    
-                    if (dealer.isHuman) {
-                        document.getElementById('trump-select-modal').classList.remove('hidden');
-                        gameState.trumpSuit = await new Promise(res => gameState.humanTrumpResolver = res);
-                        document.getElementById('trump-select-modal').classList.add('hidden');
-                    } else {
-                        await delay(1500);
-                        gameState.trumpSuit = suits[Math.floor(Math.random() * suits.length)];
-                    }
-                    
-                    // Visuelles Feedback
-                    const style = getCardStyle(gameState.trumpSuit, '1');
-                    setStatus(`Trumpf ist nun ${style.suitColor}!`);
-                    const overlay = document.createElement('div');
-                    overlay.style.cssText = `position:absolute;inset:0;z-index:6;display:grid;place-items:center;background:${SUIT_HEX[gameState.trumpSuit]}cc;color:${gameState.trumpSuit==='yellow'?'#2a1606':'#fff'};font-weight:800;font-size:1.3em;text-shadow:0 1px 3px rgba(0,0,0,.4);`;
-                    overlay.innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;gap:.2em"><span style="width:2.2em;height:2.2em;display:block">${svgIcon(SUIT_ICONS[gameState.trumpSuit])}</span>${style.suitColor}</div>`;
-                    tContainer.firstChild.appendChild(overlay);
-                    await delay(2000);
-
-                } else {
-                    gameState.trumpSuit = gameState.trumpCard.suit;
-                }
+            const trumpCard = gameState.deck.length > 0 ? gameState.deck.pop() : null;
+            if (!trumpCard) {
+                emit('trump', { card: null, suit: null });
+            } else if (trumpCard.value === 'N') {
+                emit('trump', { card: trumpCard, suit: null });
+                emit('status', { text: 'Narr aufgedeckt! Kein Trumpf diese Runde.' });
+                await delay(2000);
+            } else if (trumpCard.value === 'W') {
+                const d = gameState.dealerIndex, dealer = gameState.players[d];
+                emit('trump', { card: trumpCard, suit: null });
+                emit('active', { seat: d });
+                emit('status', { text: `${dealer.name} wählt die Trumpffarbe (Zauberer aufgedeckt)`, seat: d, me: 'Zauberer aufgedeckt – wähle die Trumpffarbe!' });
+                const suit = await decide(d, 'trump');
+                emit('trump', { card: trumpCard, suit, chosen: true });
+                emit('status', { text: `Trumpf ist nun ${SUIT_NAMES[suit]}!` });
+                await delay(2000);
             } else {
-                document.getElementById('no-trump-text').classList.remove('hidden');
+                emit('trump', { card: trumpCard, suit: trumpCard.suit });
             }
-
             await runBiddingPhase();
+        }
+
+        async function runBiddingPhase() {
+            emit('phase', { phase: 'bidding' });
+            for (let i = 0; i < 4; i++) {
+                const s = (gameState.dealerIndex + 1 + i) % 4;
+                emit('active', { seat: s });
+                emit('status', { text: `${gameState.players[s].name} überlegt...`, seat: s, me: 'Gib deinen Stich-Tipp ab!' });
+                const bid = await decide(s, 'bid');
+                emit('bid', { seat: s, bid });
+            }
+            await runTrickPhase();
+        }
+
+        async function runTrickPhase() {
+            emit('phase', { phase: 'playing' });
+            let first = (gameState.dealerIndex + 1) % 4;
+            for (let trick = 0; trick < gameState.round; trick++) {
+                emit('clearTrick', {});
+                let cur = first;
+                for (let i = 0; i < 4; i++) {
+                    emit('active', { seat: cur });
+                    emit('status', { text: `${gameState.players[cur].name} spielt...`, seat: cur, me: 'Du bist dran. Spiele eine Karte.' });
+                    const card = await decide(cur, 'play');
+                    emit('play', { seat: cur, card });
+                    cur = (cur + 1) % 4;
+                }
+                emit('active', { seat: -1 });
+                emit('status', { text: 'Stich wird ausgewertet...' });
+                await delay(1500);
+                const w = determineTrickWinner(gameState.currentTrick);
+                emit('trickWin', { seat: w, tricks: gameState.players[w].tricks + 1, name: gameState.players[w].name, wait: 900 * speed() });
+                await delay(900);
+                await delay(700);
+                first = w;
+            }
+            await evaluateRoundEnd();
+        }
+
+        async function evaluateRoundEnd() {
+            const rows = gameState.players.map(p => {
+                const roundScore = p.bid === p.tricks ? 20 + 10 * p.tricks : -10 * Math.abs(p.bid - p.tricks);
+                return { bid: p.bid, tricks: p.tricks, roundScore, score: p.score + roundScore };
+            });
+            emit('roundEnd', { round: gameState.round, maxRounds: gameState.maxRounds, rows });
+            const nextBtn = document.getElementById('next-round-btn');
+            nextBtn.onclick = () => {
+                document.getElementById('scoreboard-modal').classList.add('hidden');
+                if (gameState.round >= gameState.maxRounds) startGame();
+                else { gameState.round++; startRound(); }
+            };
+        }
+
+        // ---------- Entscheidungen ----------
+        async function decide(seat, kind) {
+            const p = gameState.players[seat];
+            let v = null;
+            if (p.kind === 'local') v = await localDecide(kind);
+            else if (p.kind === 'remote') v = await askRemote(seat, kind);
+            const ok = validateDecision(seat, kind, v);
+            return ok !== null ? ok : await botDecide(seat, kind);
+        }
+
+        function validateDecision(seat, kind, v) {
+            if (kind === 'bid') return Number.isInteger(v) && v >= 0 && v <= gameState.round ? v : null;
+            if (kind === 'trump') return suits.includes(v) ? v : null;
+            if (kind === 'play') {
+                const id = v && typeof v === 'object' ? v.id : v;
+                return getValidCards(gameState.players[seat].hand).find(c => c.id === id) || null;
+            }
+            return null;
+        }
+
+        function askRemote(seat, kind) {
+            const g = [...net.guests.values()].find(x => x.seat === seat);
+            if (!g || !g.conn.open) return Promise.resolve(null);
+            return new Promise(resolve => {
+                net.pending[seat] = { kind, resolve };
+                g.conn.send({ type: 'ask', data: { kind, seat } });
+            });
+        }
+
+        async function botDecide(seat, kind) {
+            const p = gameState.players[seat];
+            if (kind === 'bid') {
+                await delay(1000 + Math.random() * 1000);
+                let bid = Math.floor(Math.random() * (gameState.round / 2 + 1));
+                if (p.hand.some(c => c.value === 'W')) bid++;
+                return Math.min(bid, gameState.round);
+            }
+            if (kind === 'trump') {
+                await delay(1500);
+                return suits[Math.floor(Math.random() * suits.length)];
+            }
+            await delay(1200);
+            const valid = getValidCards(p.hand);
+            return valid[Math.floor(Math.random() * valid.length)];
+        }
+
+        // Eingabe des Spielers an diesem Gerät (Host oder Gast)
+        function localDecide(kind) {
+            if (kind === 'bid') return getHumanBid(me().hand);
+            if (kind === 'trump') {
+                document.getElementById('trump-select-modal').classList.remove('hidden');
+                return new Promise(res => gameState.humanTrumpResolver = res).then(s => {
+                    document.getElementById('trump-select-modal').classList.add('hidden');
+                    return s;
+                });
+            }
+            renderPlayerHand(true);
+            return new Promise(res => gameState.humanPlayResolver = res);
         }
 
         // Wird vom UI aufgerufen
@@ -766,160 +1278,41 @@
             }
         }
 
-        async function runBiddingPhase() {
-            gameState.phase = 'bidding';
-            
-            for (let i = 0; i < 4; i++) {
-                const pIndex = (gameState.dealerIndex + 1 + i) % 4;
-                const player = gameState.players[pIndex];
-                setActivePlayerUI(pIndex);
-
-                if (player.isHuman) {
-                    setStatus("Gib deinen Stich-Tipp ab!");
-                    const bid = await getHumanBid(player.hand);
-                    player.bid = bid;
-                } else {
-                    setStatus(`${player.name} überlegt...`);
-                    await delay(1000 + Math.random() * 1000);
-                    // Einfache Bot-Logik: Schätzung basierend auf Handgröße
-                    player.bid = Math.floor(Math.random() * (gameState.round / 2 + 1));
-                    if (player.hand.some(c => c.value === 'W')) player.bid++;
-                }
-                
-                document.getElementById(`bid-${pIndex}`).innerText = player.bid;
-            }
-            
-            await runTrickPhase();
-        }
-
         function getHumanBid(hand) {
             return new Promise(resolve => {
                 const modal = document.getElementById('bid-modal');
                 const btnContainer = document.getElementById('bid-buttons');
                 btnContainer.innerHTML = '';
-                
                 for (let i = 0; i <= gameState.round; i++) {
                     const btn = document.createElement('button');
                     btn.className = 'bid-btn';
                     btn.innerText = i;
-                    btn.onclick = () => {
-                        modal.classList.add('hidden');
-                        resolve(i);
-                    };
+                    btn.onclick = () => { modal.classList.add('hidden'); resolve(i); };
                     btnContainer.appendChild(btn);
                 }
-                
                 modal.classList.remove('hidden');
             });
-        }
-
-        async function runTrickPhase() {
-            gameState.phase = 'playing';
-            let firstPlayerOfTrick = (gameState.dealerIndex + 1) % 4;
-
-            for (let trick = 0; trick < gameState.round; trick++) {
-                gameState.currentTrick = [];
-                gameState.leadSuit = null;
-                document.getElementById('trick-zone').innerHTML = ''; // Tisch aufräumen
-
-                let currentPlayer = firstPlayerOfTrick;
-
-                // 4 Karten pro Stich ausspielen
-                for (let i = 0; i < 4; i++) {
-                    setActivePlayerUI(currentPlayer);
-                    const player = gameState.players[currentPlayer];
-                    let playedCard = null;
-
-                    if (player.isHuman) {
-                        setStatus("Du bist dran. Spiele eine Karte.");
-                        renderPlayerHand(true); // Aktiviert Klick-Events auf gültige Karten
-                        playedCard = await new Promise(res => gameState.humanPlayResolver = res);
-                        // Karte aus Hand entfernen
-                        player.hand = player.hand.filter(c => c.id !== playedCard.id);
-                        renderPlayerHand();
-                    } else {
-                        setStatus(`${player.name} spielt...`);
-                        await delay(1200);
-                        const validCards = getValidCards(player.hand);
-                        // Bot spielt zufällige gültige Karte
-                        playedCard = validCards[Math.floor(Math.random() * validCards.length)];
-                        player.hand = player.hand.filter(c => c.id !== playedCard.id);
-                    }
-
-                    // Karte auf den Tisch legen
-                    playCardToTable(playedCard, currentPlayer);
-                    gameState.currentTrick.push({ playerIndex: currentPlayer, card: playedCard });
-
-                    // Bestimme Lead Suit, falls noch nicht gesetzt
-                    if (!gameState.leadSuit) {
-                        if (playedCard.value === 'W') {
-                            // Wenn erster ein Wizard ist, gibt es keinen leadSuit, jeder kann legen was er will
-                            gameState.leadSuit = 'W'; 
-                        } else if (playedCard.value !== 'N') {
-                            gameState.leadSuit = playedCard.suit;
-                        }
-                    }
-
-                    currentPlayer = (currentPlayer + 1) % 4;
-                }
-
-                // Stich auswerten
-                setActivePlayerUI(-1);
-                setStatus("Stich wird ausgewertet...");
-                await delay(1500);
-
-                const winnerIndex = determineTrickWinner(gameState.currentTrick);
-                const winner = gameState.players[winnerIndex];
-                winner.tricks++;
-                document.getElementById(`tricks-${winnerIndex}`).innerText = winner.tricks;
-                
-                setStatus(`${winner.name} gewinnt den Stich!`);
-                
-                // Animation Karten zum Gewinner ziehen
-                const tableCards = [...document.querySelectorAll('#trick-zone .table-card')];
-                const winEntry = gameState.currentTrick.findIndex(t => t.playerIndex === winnerIndex);
-                if (tableCards[winEntry]) tableCards[winEntry].classList.add('winner');
-                await delay(900);
-                const off = SEAT_OFFSETS[winnerIndex];
-                tableCards.forEach((c, i) => {
-                    c.animate([
-                        { transform: c.style.transform, opacity: 1 },
-                        { transform: `translate(-50%,-50%) translate(${off.x * 2.4}px, ${off.y * 2.4}px) scale(.45) rotate(${i * 8}deg)`, opacity: 0 }
-                    ], { duration: reduceMotion ? 1 : 520, delay: i * 40, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' });
-                });
-                await delay(700);
-                firstPlayerOfTrick = winnerIndex; // Gewinner spielt nächste Karte aus
-            }
-
-            // Rundenende
-            await evaluateRoundEnd();
         }
 
         function getValidCards(hand) {
             // Wenn W zuerst gespielt, oder noch keine Karte, oder nur Ns bisher, kann man alles spielen
             if (!gameState.leadSuit || gameState.leadSuit === 'W') return hand;
-            
-            // Prüfen ob man bedienen KANN
             const hasLeadSuit = hand.some(c => c.suit === gameState.leadSuit && c.value !== 'N' && c.value !== 'W');
-            
-            if (hasLeadSuit) {
-                return hand.filter(c => c.suit === gameState.leadSuit || c.value === 'N' || c.value === 'W');
-            } else {
-                return hand; // Kann nicht bedienen -> alles erlaubt
-            }
+            if (hasLeadSuit) return hand.filter(c => c.suit === gameState.leadSuit || c.value === 'N' || c.value === 'W');
+            return hand; // Kann nicht bedienen -> alles erlaubt
         }
 
-        // Abstand der gespielten Karten vom Tischzentrum (px), je Sitzplatz
+        // Abstand der gespielten Karten vom Tischzentrum (px), je Bildschirmposition
         const SEAT_OFFSETS = { 0: { x: 0, y: 70 }, 1: { x: -95, y: 0 }, 2: { x: 0, y: -70 }, 3: { x: 95, y: 0 } };
 
-        function playCardToTable(card, playerIndex) {
+        function playCardToTable(card, screenPos) {
             const zone = document.getElementById('trick-zone');
             const container = document.createElement('div');
             container.className = 'table-card';
             container.appendChild(createCardElement(card));
 
             const scale = window.innerWidth < 640 ? .55 : window.innerWidth < 1024 ? .8 : 1;
-            const off = SEAT_OFFSETS[playerIndex];
+            const off = SEAT_OFFSETS[screenPos];
             const rot = Math.random() * 16 - 8;
             const finalT = `translate(-50%,-50%) translate(${off.x * scale}px, ${off.y * scale}px) rotate(${rot}deg)`;
             container.style.transform = finalT;
@@ -935,15 +1328,14 @@
         }
 
         function determineTrickWinner(trick) {
-            // 1. Zuerst nach Wizard suchen
+            // 1. Der erste Zauberer gewinnt
             const firstW = trick.findIndex(t => t.card.value === 'W');
             if (firstW !== -1) return trick[firstW].playerIndex;
 
-            // 2. Nach Trumpf suchen
-            let highestTrump = -1;
-            let winnerIndex = -1;
+            // 2. Höchster Trumpf
+            let highestTrump = -1, winnerIndex = -1;
             if (gameState.trumpSuit) {
-                for (let t of trick) {
+                for (const t of trick) {
                     if (t.card.suit === gameState.trumpSuit && t.card.value !== 'N' && t.card.value !== 'W') {
                         const val = parseInt(t.card.value);
                         if (val > highestTrump) { highestTrump = val; winnerIndex = t.playerIndex; }
@@ -952,13 +1344,11 @@
             }
             if (winnerIndex !== -1) return winnerIndex;
 
-            // 3. Nach Lead Suit suchen
+            // 3. Höchste Karte der angespielten Farbe
             let highestLead = -1;
-            // Leadsuit wurde beim ausspielen ermittelt, aber wir prüfen auf reale Suit (falls es 'W' ist, gewinnt einfach die höchste angespielte Karte nicht, weil W schon gewonnen hätte. Falls alle anderen Ns sind, greift Regel 4)
             const actualLeadSuit = trick.find(t => t.card.value !== 'N' && t.card.value !== 'W')?.card.suit;
-
             if (actualLeadSuit) {
-                for (let t of trick) {
+                for (const t of trick) {
                     if (t.card.suit === actualLeadSuit && t.card.value !== 'N' && t.card.value !== 'W') {
                         const val = parseInt(t.card.value);
                         if (val > highestLead) { highestLead = val; winnerIndex = t.playerIndex; }
@@ -967,58 +1357,8 @@
             }
             if (winnerIndex !== -1) return winnerIndex;
 
-            // 4. Nur Narren (N) wurden gespielt
+            // 4. Nur Narren gespielt
             return trick[0].playerIndex;
-        }
-
-        async function evaluateRoundEnd() {
-            gameState.phase = 'round_end';
-            setStatus("Runde beendet! Punkte werden berechnet...");
-            
-            const tbody = document.getElementById('score-table-body');
-            tbody.innerHTML = '';
-            document.getElementById('score-round-num').innerText = gameState.round;
-
-            const bestScore = Math.max(...gameState.players.map(p => p.score + (p.bid === p.tricks ? 20 + 10 * p.tricks : -10 * Math.abs(p.bid - p.tricks))));
-            gameState.players.forEach(p => {
-                // Punktelogik Wizard
-                if (p.bid === p.tricks) {
-                    p.roundScore = 20 + (10 * p.tricks);
-                } else {
-                    p.roundScore = -10 * Math.abs(p.bid - p.tricks);
-                }
-                p.score += p.roundScore;
-
-                const tr = document.createElement('tr');
-                tr.className = (p.isHuman ? 'me ' : '') + (p.score === bestScore ? 'leader' : '');
-                tr.innerHTML = `
-                    <td class="p-3 font-bold">${p.name} ${p.isHuman ? '<span class="chip">Du</span>' : ''}</td>
-                    <td class="p-3 text-center text-sm"><span style="color:var(--text-soft)">Tipp ${p.bid} · Stiche ${p.tricks}</span><br><span class="${p.roundScore > 0 ? 'text-teal-300' : 'text-rose-400'} font-bold text-base">${p.roundScore > 0 ? '+' : ''}${p.roundScore}</span></td>
-                    <td class="p-3 text-right font-bold text-2xl" style="color:var(--gold)">${p.score}</td>
-                `;
-                tbody.appendChild(tr);
-            });
-
-            // UI aufräumen
-            document.getElementById('scoreboard-modal').classList.remove('hidden');
-            document.getElementById('next-round-btn').classList.remove('hidden');
-            const nextBtn = document.getElementById('next-round-btn');
-            document.getElementById('close-score-btn').classList.add('hidden'); // Verstecken, zwinge next round
-
-            if (gameState.round >= gameState.maxRounds) {
-                nextBtn.innerText = "Neues Spiel starten";
-                nextBtn.onclick = () => {
-                    document.getElementById('scoreboard-modal').classList.add('hidden');
-                    startGame();
-                };
-            } else {
-                nextBtn.innerText = "Nächste Runde starten";
-                nextBtn.onclick = () => {
-                    document.getElementById('scoreboard-modal').classList.add('hidden');
-                    gameState.round++;
-                    startRound();
-                };
-            }
         }
 
         // --- UI Hilfsfunktionen ---
@@ -1026,46 +1366,35 @@
         function renderPlayerHand(isInteractive = false, dealAnim = false) {
             const handArea = document.getElementById('player-hand');
             handArea.innerHTML = '';
-            
-            const player = gameState.players[0];
+
+            const player = me();
             const total = player.hand.length;
             const maxAngle = Math.min(54, total * 7); // Max Fächerwinkel
-            
-            let validCards = [];
-            if (isInteractive) validCards = getValidCards(player.hand);
+
+            const validCards = isInteractive ? getValidCards(player.hand) : [];
 
             player.hand.forEach((card, index) => {
                 const cardEl = createCardElement(card);
                 const container = document.createElement('div');
                 container.className = 'hand-card-container';
                 container.appendChild(cardEl);
-                
-                let angle = 0;
-                if (total > 1) {
-                    const normalized = index / (total - 1);
-                    angle = (normalized - 0.5) * maxAngle;
-                }
 
+                const angle = total > 1 ? (index / (total - 1) - 0.5) * maxAngle : 0;
                 container.style.transform = `rotate(${angle}deg)`;
                 container.style.zIndex = index;
 
-                // Interaktivität
                 if (isInteractive) {
-                    const isValid = validCards.some(c => c.id === card.id);
-                    if (isValid) {
+                    if (validCards.some(c => c.id === card.id)) {
                         cardEl.classList.add('playable');
                         cardEl.addEventListener('click', () => {
-                            if (gameState.humanPlayResolver) {
-                                const resolver = gameState.humanPlayResolver;
-                                gameState.humanPlayResolver = null;
-                                // Cleanup events & styles
-                                handArea.querySelectorAll('.card-inner').forEach(el => {
-                                    el.classList.remove('playable', 'disabled');
-                                    const clone = el.cloneNode(true);
-                                    el.parentNode.replaceChild(clone, el);
-                                });
-                                resolver(card);
-                            }
+                            if (!gameState.humanPlayResolver) return;
+                            const resolver = gameState.humanPlayResolver;
+                            gameState.humanPlayResolver = null;
+                            handArea.querySelectorAll('.card-inner').forEach(el => {
+                                el.classList.remove('playable', 'disabled');
+                                el.parentNode.replaceChild(el.cloneNode(true), el);
+                            });
+                            resolver(card);
                         });
                     } else {
                         cardEl.classList.add('disabled');
@@ -1083,15 +1412,15 @@
         }
 
         window.showScoreboard = function() {
-            if(gameState.phase !== 'round_end' && gameState.phase !== 'init') {
+            if (gameState.phase !== 'round_end' && gameState.phase !== 'init') {
                 const tbody = document.getElementById('score-table-body');
                 tbody.innerHTML = '';
                 document.getElementById('score-round-num').innerText = gameState.round;
-                gameState.players.forEach(p => {
+                gameState.players.forEach((p, i) => {
                     const tr = document.createElement('tr');
-                    tr.className = p.isHuman ? 'me' : '';
+                    tr.className = i === net.mySeat ? 'me' : '';
                     tr.innerHTML = `
-                        <td class="p-3 font-bold">${p.name}</td>
+                        <td class="p-3 font-bold">${esc(p.name)}</td>
                         <td class="p-3 text-center text-sm" style="color:var(--text-soft)">Tipp ${p.bid < 0 ? '–' : p.bid} · Stiche ${p.tricks}</td>
                         <td class="p-3 text-right font-bold text-2xl" style="color:var(--gold)">${p.score}</td>
                     `;
@@ -1102,102 +1431,6 @@
                 document.getElementById('scoreboard-modal').classList.remove('hidden');
             }
         };
-
-        const SUPABASE_URL = 'https://wbcbbbobxkglvcxoeexd.supabase.co';
-        const SUPABASE_KEY = 'sb_publishable_e9zJWgtY2Q0FxLl0zUb49A_ugnKj2g_';
-        const supabaseClient = window.supabase?.createClient(SUPABASE_URL, SUPABASE_KEY);
-        let currentRoomCode = '';
-        let currentRoomId = null;
-
-        function createRoomCode() {
-            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-            let suffix = '';
-            for (let i = 0; i < 4; i++) suffix += chars[Math.floor(Math.random() * chars.length)];
-            currentRoomCode = `WIZ-${suffix}`;
-            const codeElement = document.querySelector('.room-code');
-            if (codeElement) codeElement.textContent = currentRoomCode;
-            return currentRoomCode;
-        }
-
-        async function persistRoom() {
-            if (!supabaseClient || !currentRoomCode) return;
-            const { data, error } = await supabaseClient.from('game_rooms').insert({ code: currentRoomCode }).select('id').single();
-            if (!error && data) currentRoomId = data.id;
-        }
-
-        function getPlayerName() {
-            return (document.getElementById('player-name')?.value || '').trim().slice(0, 20);
-        }
-
-        async function savePlayerToRoom() {
-            const name = getPlayerName();
-            const input = document.getElementById('player-name');
-            if (!name) { input?.focus(); input?.setCustomValidity('Bitte zuerst deinen Namen eingeben.'); input?.reportValidity(); return false; }
-            input?.setCustomValidity('');
-            if (supabaseClient && currentRoomId) {
-                const { error } = await supabaseClient.from('room_players').upsert({ room_id: currentRoomId, name, is_host: true }, { onConflict: 'room_id,name' });
-                if (error) { console.warn('Spieler konnte nicht gespeichert werden:', error.message); return false; }
-            }
-            const human = document.querySelector('#player-0 .seat-name');
-            if (human) human.textContent = name;
-            gameState.players[0].name = name;
-            const av = document.getElementById('me-avatar');
-            if (av) av.textContent = name[0].toUpperCase();
-            return true;
-        }
-
-        function showLobby() {
-            const lobby = document.getElementById('lobby-screen');
-            if (lobby) {
-                createRoomCode();
-                persistRoom();
-                lobby.classList.remove('hidden');
-            }
-        }
-
-        function copyRoomCode() {
-            const code = currentRoomCode || createRoomCode();
-            if (navigator.clipboard) navigator.clipboard.writeText(code);
-            const btn = document.querySelector('.room-code + button');
-            if (btn) { btn.innerText = 'Kopiert ✓'; setTimeout(() => btn.innerText = 'Code kopieren', 1400); }
-        }
-
-        function joinRoom() {
-            const input = document.getElementById('join-room-code');
-            const requested = (input?.value || '').trim().toUpperCase();
-            if (!/^WIZ-[A-Z0-9]{4}$/.test(requested)) {
-                if (input) { input.setCustomValidity('Bitte einen Code wie WIZ-ABCD eingeben.'); input.reportValidity(); }
-                return;
-            }
-            if (input) input.setCustomValidity('');
-            currentRoomCode = requested;
-            const codeElement = document.querySelector('.room-code');
-            if (codeElement) codeElement.textContent = requested;
-            (async () => {
-                if (supabaseClient) {
-                    const { data, error } = await supabaseClient.from('game_rooms').select('id').eq('code', requested).maybeSingle();
-                    if (error || !data) { input?.setCustomValidity('Dieser Raum wurde nicht gefunden.'); input?.reportValidity(); return; }
-                    currentRoomId = data.id;
-                    if (!(await savePlayerToRoom())) return;
-                }
-                document.getElementById('lobby-screen')?.classList.add('hidden');
-                startGame();
-            })();
-        }
-
-        function addLobbyBot(slot) {
-            const names = { 3: 'Luna', 4: 'Noah' };
-            const el = document.getElementById(`slot-${slot}`);
-            if (!el) return;
-            el.className = 'player-slot ready rounded-2xl p-4 flex items-center gap-3';
-            el.innerHTML = `<div class="avatar bg-gradient-to-br from-violet-400 to-indigo-700">${names[slot][0]}</div><div class="flex-1"><div class="font-bold">${names[slot]}</div><div class="text-xs text-indigo-200/70">Bot · bereit</div></div><span class="text-emerald-300">✓</span>`;
-        }
-
-        function enterArena() {
-            const fillBots = document.getElementById('fill-bots');
-            if (fillBots && fillBots.checked) { addLobbyBot(3); addLobbyBot(4); }
-            savePlayerToRoom().then(ok => { if (!ok) return; document.getElementById('lobby-screen').classList.add('hidden'); startGame(); });
-        }
 
         // Start bei Seitenaufruf
         function initStarfield() {
@@ -1234,8 +1467,27 @@
         window.onload = () => {
             initStarfield();
             document.querySelectorAll('[data-suit-icon]').forEach(b => b.innerHTML = svgIcon(SUIT_ICONS[b.dataset.suitIcon]));
-            // Die App startet in der Lobby; so kann der Raum vor dem Austeilen konfiguriert werden.
-            showLobby();
+            const nameInput = document.getElementById('player-name');
+            try { const saved = localStorage.getItem('mw-name'); if (saved) nameInput.value = saved; } catch (e) {}
+            let nameTimer;
+            nameInput.addEventListener('input', () => {
+                nameInput.setCustomValidity('');
+                clearTimeout(nameTimer);
+                nameTimer = setTimeout(() => {
+                    if (net.isHost) publishLobby();
+                    else if (net.hostConn?.open) net.hostConn.send({ type: 'hello', name: getPlayerName() });
+                }, 300);
+            });
+            document.getElementById('rounds-count').addEventListener('change', publishLobby);
+            document.getElementById('join-room-code').addEventListener('keydown', e => { if (e.key === 'Enter') joinRoom(); });
+            // Die App startet in der Lobby mit einem eigenen Raum.
+            startHosting();
+            const invited = new URLSearchParams(location.search).get('room');
+            if (invited) {
+                document.getElementById('join-room-code').value = invited.toUpperCase().slice(0, 8);
+                if (getPlayerName()) joinRoom();
+                else { nameInput.focus(); showJoinMsg('Du wurdest eingeladen! Gib deinen Namen ein und tippe auf „Mit Raum verbinden“.', 'info'); }
+            }
         };
 
     </script>
