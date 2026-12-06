@@ -6,7 +6,13 @@
     <meta name="description" content="Mystic Wizard – öffentliches Fantasy-Kartenspiel für alle.">
     <title>Mystic Wizard – Kartenspiel für alle</title>
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6960241732866883"
-        crossorigin="anonymous"></script>
+        data-ad-frequency-hint="60s" crossorigin="anonymous"></script>
+    <script>
+        // Google Ad Placement API (H5 Games Ads): Werbepausen zwischen den Runden
+        window.adsbygoogle = window.adsbygoogle || [];
+        var adBreak = adConfig = function (o) { adsbygoogle.push(o); };
+        adConfig({ preloadAdBreaks: 'on', sound: 'on' });
+    </script>
     <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1068,8 +1074,29 @@
             } else {
                 nextBtn.disabled = true;
                 nextBtn.innerText = 'Warte auf den Host…';
+                showRoundAd();
             }
             document.getElementById('scoreboard-modal').classList.remove('hidden');
+        }
+
+        // ---------- Werbepause zwischen den Runden ----------
+        // Google entscheidet selbst, ob (und wie oft) wirklich eine Anzeige kommt.
+        // adBreakDone wird immer aufgerufen; falls das Skript fehlt (z. B. Werbeblocker), geht es nach kurzer Zeit weiter.
+        function showRoundAd() {
+            return new Promise(resolve => {
+                let finished = false, started = false;
+                const finish = () => { if (!finished) { finished = true; resolve(); } };
+                setTimeout(() => { if (!started) finish(); }, 2500);
+                setTimeout(finish, 90000);
+                try {
+                    adBreak({
+                        type: 'next',
+                        name: 'round-end',
+                        beforeAd: () => { started = true; },
+                        adBreakDone: finish
+                    });
+                } catch (e) { finish(); }
+            });
         }
 
         // ---------- Spielstart ----------
@@ -1205,7 +1232,11 @@
             });
             emit('roundEnd', { round: gameState.round, maxRounds: gameState.maxRounds, rows });
             const nextBtn = document.getElementById('next-round-btn');
-            nextBtn.onclick = () => {
+            nextBtn.onclick = async () => {
+                if (nextBtn.disabled) return;
+                nextBtn.disabled = true;
+                await showRoundAd();
+                nextBtn.disabled = false;
                 document.getElementById('scoreboard-modal').classList.add('hidden');
                 if (gameState.round >= gameState.maxRounds) startGame();
                 else { gameState.round++; startRound(); }
