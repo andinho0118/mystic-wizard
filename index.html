@@ -427,6 +427,8 @@
             animation: w-float 4.5s ease-in-out infinite;
         }
         @media (prefers-reduced-motion: reduce) { .table-emblem span { animation: none; } }
+        .game-ad { flex: 0 0 auto; width: 100%; max-height: 64px; overflow: hidden; background: rgba(3,2,16,.5); border-top: 1px solid rgba(246,210,122,.2); position: relative; z-index: 5; }
+        .game-ad:has(ins.adsbygoogle[data-ad-status="unfilled"]) { display: none; }
         /* Leere Werbefläche ausblenden, solange keine Anzeige kommt */
         .ad-container:has(ins.adsbygoogle[data-ad-status="unfilled"]) { display: none; }
         /* Kopfzeilen-Knöpfe */
@@ -556,6 +558,16 @@
         <div id="player-hand" class="z-30">
             <!-- Eigene Handkarten -->
         </div>
+    </div>
+
+    <!-- Werbestreifen im Spiel (unter den Handkarten, verdeckt den Tisch nicht) -->
+    <div id="game-ad" class="game-ad hidden" aria-label="Werbung">
+        <ins class="adsbygoogle"
+            style="display:block;width:100%;height:60px"
+            data-ad-client="ca-pub-6960241732866883"
+            data-ad-slot="1382051077"
+            data-ad-format="horizontal"
+            data-full-width-responsive="false"></ins>
     </div>
 
     <!-- UI Overlays -->
@@ -1089,6 +1101,7 @@
         function onHostLost() {
             if (!net.joined) return;
             net.joined = false;
+            if (net.leaving) return;
             alert('Die Verbindung zum Host wurde getrennt.');
             location.href = location.pathname;
         }
@@ -1364,6 +1377,7 @@
                 `;
                 tbody.appendChild(tr);
             });
+            showGameAd();
             const last = d.round >= d.maxRounds;
             if (last) {
                 const winners = gameState.players.filter(p => p.score === best).map(p => p.name);
@@ -1372,9 +1386,11 @@
             const nextBtn = document.getElementById('next-round-btn');
             nextBtn.classList.remove('hidden');
             document.getElementById('close-score-btn').classList.add('hidden');
-            if (net.isHost) {
+            if (last) {
+                startEndCountdown(nextBtn);
+            } else if (net.isHost) {
                 nextBtn.disabled = false;
-                nextBtn.innerText = last ? 'Neues Spiel starten' : 'Nächste Runde starten';
+                nextBtn.innerText = 'Nächste Runde starten';
             } else {
                 nextBtn.disabled = true;
                 nextBtn.innerText = 'Warte auf den Host…';
@@ -1413,6 +1429,23 @@
             startGame();
         }
 
+        // Beim Spielstart keine Werbung: Google-Overlays (Anker, Vignette, Auto-Anzeigen) entfernen.
+        // Der eigene Werbestreifen (#game-ad) erscheint erst nach der ersten Runde.
+        const OVERLAY_SELECTOR = '.google-auto-placed, ins[data-anchor-status], ins[data-vignette-status], .adsbygoogle-noablate, body > ins.adsbygoogle, body > iframe[id^="google_ads"], body > [id^="aswift"]';
+        function suppressAdOverlays() {
+            const sweep = () => document.querySelectorAll(OVERLAY_SELECTOR).forEach(el => { if (!el.closest('#game-ad')) el.remove(); });
+            sweep();
+            new MutationObserver(sweep).observe(document.body, { childList: true, subtree: true });
+        }
+        let gameAdShown = false;
+        function showGameAd() {
+            const ga = document.getElementById('game-ad');
+            if (!ga || gameAdShown) return;
+            gameAdShown = true;
+            ga.classList.remove('hidden');
+            try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
+        }
+
         function onStart({ seat, roster }) {
             net.mySeat = seat; net.started = true;
             if (!net.isHost) {
@@ -1421,7 +1454,31 @@
             }
             applySeatNames();
             document.getElementById('lobby-screen').classList.add('hidden');
+            suppressAdOverlays();
             document.getElementById('reaction-bar').classList.remove('hidden');
+        }
+
+        // Nach der letzten Runde automatisch zurück zur Lobby
+        let endTimer = null;
+        function returnToLobby() {
+            if (net.leaving) return;
+            net.leaving = true;
+            clearInterval(endTimer);
+            // Host wartet kurz, damit die Gäste zuerst gehen und keine Verbindungs-Meldung sehen
+            setTimeout(() => { location.href = location.pathname; }, net.isHost ? 1500 : 0);
+        }
+        function startEndCountdown(btn, seconds = 15) {
+            clearInterval(endTimer);
+            let left = seconds;
+            const label = () => { btn.innerText = `Zur Lobby (${left})`; };
+            btn.disabled = false;
+            btn.onclick = returnToLobby;
+            label();
+            endTimer = setInterval(() => {
+                left--;
+                if (left <= 0) { returnToLobby(); return; }
+                label();
+            }, 1000);
         }
 
         function leaveToLobby() {
@@ -1535,7 +1592,7 @@
             const nextBtn = document.getElementById('next-round-btn');
             nextBtn.onclick = () => {
                 document.getElementById('scoreboard-modal').classList.add('hidden');
-                if (gameState.round >= gameState.maxRounds) startGame();
+                if (gameState.round >= gameState.maxRounds) returnToLobby();
                 else { gameState.round++; startRound(); }
             };
         }
