@@ -21,6 +21,12 @@
     <meta name="twitter:card" content="summary_large_image">
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6960241732866883"
         crossorigin="anonymous"></script>
+    <script>
+        // H5 Games Ad Placement API (Werbung am Spielende)
+        window.adsbygoogle = window.adsbygoogle || [];
+        var adBreak = adConfig = function (o) { adsbygoogle.push(o); };
+        adConfig({ preloadAdBreaks: 'on', sound: 'on' });
+    </script>
     <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1092,7 +1098,7 @@
         function onHostLost() {
             if (!net.joined) return;
             net.joined = false;
-            if (net.leaving) return;
+            if (net.leaving || net.endPhase) { location.href = location.pathname; return; }
             alert('Die Verbindung zum Host wurde getrennt.');
             location.href = location.pathname;
         }
@@ -1377,7 +1383,10 @@
             nextBtn.classList.remove('hidden');
             document.getElementById('close-score-btn').classList.add('hidden');
             if (last) {
-                startEndCountdown(nextBtn);
+                net.endPhase = true;
+                nextBtn.disabled = true;
+                nextBtn.innerText = 'Einen Moment…';
+                runEndAdBreak(() => startEndCountdown(nextBtn));
             } else if (net.isHost) {
                 nextBtn.disabled = false;
                 nextBtn.innerText = 'Nächste Runde starten';
@@ -1421,12 +1430,42 @@
 
         // Werbung gibt es nur in der Lobby: im Spiel (alle Runden) alle Anzeigen entfernen und sperren
         const AD_SELECTOR = 'ins.adsbygoogle, .ad-container, .google-auto-placed, ins[data-anchor-status], ins[data-vignette-status], iframe[id^="google_ads"], [id^="aswift"], .adsbygoogle-noablate';
+        let adBreakOpen = false;
         function suppressAdOverlays() {
             document.body.classList.add('in-game');
             try { (window.adsbygoogle = window.adsbygoogle || []).pauseAdRequests = 1; } catch (e) {}
-            const sweep = () => document.querySelectorAll(AD_SELECTOR).forEach(el => el.remove());
+            const sweep = () => { if (adBreakOpen) return; document.querySelectorAll(AD_SELECTOR).forEach(el => el.remove()); };
             sweep();
             new MutationObserver(sweep).observe(document.body, { childList: true, subtree: true });
+        }
+
+        // Einzige Werbung im Spiel: eine Anzeige nach der letzten Runde (Interstitial/Video über die Ad Placement API)
+        function runEndAdBreak(done) {
+            let finished = false, started = false;
+            const fin = () => {
+                if (finished) return;
+                finished = true;
+                adBreakOpen = false;
+                document.body.classList.add('in-game');
+                try { adsbygoogle.pauseAdRequests = 1; } catch (e) {}
+                done();
+            };
+            adBreakOpen = true;
+            document.body.classList.remove('in-game');
+            try { adsbygoogle.pauseAdRequests = 0; } catch (e) {}
+            // Kein Werbe-Skript (z. B. Werbeblocker): nach 3 s ohne Anzeige einfach weitermachen
+            setTimeout(() => { if (!started) fin(); }, 3000);
+            // Notbremse, falls eine Anzeige hängt
+            setTimeout(fin, 120000);
+            try {
+                adBreak({
+                    type: 'next',
+                    name: 'spielende',
+                    beforeAd: () => { started = true; },
+                    afterAd: () => {},
+                    adBreakDone: fin
+                });
+            } catch (e) { fin(); }
         }
 
         function onStart({ seat, roster }) {
