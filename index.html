@@ -109,10 +109,30 @@
         .lobby-box input[type=text], .lobby-box input:not([type]), .lobby-box select { background: rgba(3,2,16,.6); border: 1px solid rgba(200,186,255,.28); color: #fff; }
         .lobby-box input:focus, .lobby-box select:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(94,234,212,.15); outline: none; }
         .room-code { letter-spacing: .28em; font-variant-numeric: tabular-nums; color: var(--gold); text-shadow: 0 0 18px rgba(246,210,122,.5); }
+        /* Klare Ziffern: Zierschriften zeigen die 1 als "I" */
+        :root { --font-num: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Roboto, Arial, sans-serif; }
+        body .chip b, body .bid-btn, body #ui-round, body #score-round-num, body .score-table td,
+        body .card-corner .cv, body .num-badge, body .card-art .big-num, body #rounds-count {
+            font-family: var(--font-num); font-variant-numeric: lining-nums tabular-nums; font-weight: 800;
+        }
+        /* Karten: Ecke unten rechts nicht auf den Kopf stellen (6 sah aus wie 9); bei Zauberer/Narr entfällt sie, damit der Titel nicht abgeschnitten wird */
+        body .card-corner.br { transform: none; }
+        body .card-inner.special .card-corner.br { display: none; }
+        /* Spieler-Namensschild an gespielten Karten */
+        .table-card .play-tag { position:absolute; left:50%; white-space:nowrap; font-size:.72rem; padding:.1rem .5rem; border-radius:999px; background:rgba(10,8,34,.88); border:1px solid rgba(246,210,122,.45); color:#ffe9a8; z-index:5; pointer-events:none; }
+        .table-card .play-tag.p0 { top:100%; transform:translate(-50%,6px); }
+        .table-card .play-tag.p2 { bottom:100%; transform:translate(-50%,-6px); }
+        .table-card .play-tag.p1 { right:100%; top:50%; left:auto; transform:translate(-6px,-50%); }
+        .table-card .play-tag.p3 { left:100%; top:50%; transform:translate(6px,-50%); }
+        /* Angespielte Farbe */
+        .lead-suit { margin-top:.5rem; display:flex; align-items:center; gap:.35rem; font-size:.75rem; color:var(--text-soft); }
+        .lead-suit.hidden { display:none; }
+        .lead-suit svg { width:1.15em; height:1.15em; }
         /* Lobby usability/accessibility refinements */
         button, select, input, label { touch-action: manipulation; }
         body .lobby-muted { color: rgba(226,220,255,.85); font-size: .8125rem; line-height: 1.35; }
-        .lobby-actions { display:grid; grid-template-columns:1fr 1fr; gap:.5rem; margin-top:.6rem; }
+        .lobby-actions { display:grid; grid-template-columns:1fr; gap:.5rem; margin-top:.6rem; }
+        .lobby-action { white-space:nowrap; }
         .lobby-action { min-height:44px; display:inline-flex; align-items:center; justify-content:center; gap:.4rem; padding:.45rem .6rem; border-radius:.7rem; font-size:.875rem; color:#c9fff3; border:1px solid rgba(94,234,212,.4); background:rgba(94,234,212,.08); transition:.2s; }
         .lobby-action:hover, .lobby-action:focus-visible { background:rgba(94,234,212,.2); color:#fff; border-color:rgba(94,234,212,.75); outline:none; }
         .lobby-action.primary-invite { border-color:rgba(246,210,122,.6); background:rgba(246,210,122,.12); color:#ffe9a8; }
@@ -499,6 +519,7 @@
                 <!-- Trumpfkarte wird hier eingefügt -->
             </div>
             <div id="no-trump-text" class="hidden text-indigo-200/70 italic text-sm">Kein Trumpf</div>
+            <div id="lead-suit" class="lead-suit hidden" aria-live="polite"></div>
         </div>
 
         <!-- Bot 2 (Top) -->
@@ -697,6 +718,7 @@
             cardInner.setAttribute('aria-label', card.value === 'W' ? 'Zauberer' : card.value === 'N' ? 'Narr' : `${styleInfo.suitColor} ${card.value}`);
 
             const isW = card.value === 'W', isN = card.value === 'N';
+            cardInner.classList.toggle('special', isW || isN);
             const label = isW ? 'Z' : card.value;
             const cornerIcon = isW ? svgIcon(SUIT_ICONS[card.suit]) : isN ? '' : svgIcon(SUIT_ICONS[card.suit]);
             const art = (isW || isN) ? '' : `<span class="num-badge">${card.value}</span>`;
@@ -1232,7 +1254,7 @@
                 case 'round': {
                     gameState.round = d.round; gameState.maxRounds = d.maxRounds; gameState.dealerIndex = d.dealer;
                     if (d.round === 1) gameState.history = [];
-                    gameState.phase = 'init'; gameState.currentTrick = []; gameState.leadSuit = null;
+                    gameState.phase = 'init'; gameState.currentTrick = []; gameState.leadSuit = null; updateLeadSuit();
                     gameState.trumpCard = null; gameState.trumpSuit = null;
                     document.getElementById('scoreboard-modal').classList.add('hidden');
                     document.getElementById('ui-round').innerText = `${d.round}/${d.maxRounds}`;
@@ -1278,20 +1300,21 @@
                     document.getElementById(`bid-${pos(d.seat)}`).innerText = d.bid;
                     break;
                 case 'clearTrick':
-                    gameState.currentTrick = []; gameState.leadSuit = null;
+                    gameState.currentTrick = []; gameState.leadSuit = null; updateLeadSuit();
                     document.getElementById('trick-zone').innerHTML = '';
                     break;
                 case 'play': {
                     const p = gameState.players[d.seat];
                     p.hand = p.hand.filter(c => c.id !== d.card.id);
                     if (d.seat === net.mySeat) renderPlayerHand();
-                    playCardToTable(d.card, pos(d.seat));
+                    playCardToTable(d.card, pos(d.seat), p.name);
                     sfx('card');
                     gameState.currentTrick.push({ playerIndex: d.seat, card: d.card });
                     if (!gameState.leadSuit) {
                         if (d.card.value === 'W') gameState.leadSuit = 'W';
                         else if (d.card.value !== 'N') gameState.leadSuit = d.card.suit;
                     }
+                    updateLeadSuit();
                     break;
                 }
                 case 'trickWin': {
@@ -1661,6 +1684,17 @@
             });
         }
 
+        function updateLeadSuit() {
+            const el = document.getElementById('lead-suit');
+            if (!el) return;
+            const ls = gameState.leadSuit;
+            if (!ls) { el.classList.add('hidden'); el.innerHTML = ''; return; }
+            el.classList.remove('hidden');
+            el.innerHTML = ls === 'W'
+                ? 'Angespielt: Zauberer – freie Wahl'
+                : `Angespielt: <span style="display:inline-flex;color:${SUIT_HEX[ls]}">${svgIcon(SUIT_ICONS[ls])}</span> ${SUIT_NAMES[ls]}`;
+        }
+
         function getValidCards(hand) {
             // Wenn W zuerst gespielt, oder noch keine Karte, oder nur Ns bisher, kann man alles spielen
             if (!gameState.leadSuit || gameState.leadSuit === 'W') return hand;
@@ -1672,11 +1706,12 @@
         // Abstand der gespielten Karten vom Tischzentrum (px), je Bildschirmposition
         const SEAT_OFFSETS = { 0: { x: 0, y: 70 }, 1: { x: -95, y: 0 }, 2: { x: 0, y: -70 }, 3: { x: 95, y: 0 } };
 
-        function playCardToTable(card, screenPos) {
+        function playCardToTable(card, screenPos, playerName) {
             const zone = document.getElementById('trick-zone');
             const container = document.createElement('div');
             container.className = 'table-card';
             container.appendChild(createCardElement(card));
+            if (playerName) { const tag = document.createElement('span'); tag.className = 'play-tag p' + screenPos; tag.textContent = playerName; container.appendChild(tag); }
 
             const scale = window.innerWidth < 640 ? .55 : window.innerWidth < 1024 ? .8 : 1;
             const off = SEAT_OFFSETS[screenPos];
