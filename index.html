@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Mystic Wizard – öffentliches Fantasy-Kartenspiel für alle.">
     <title>Mystic Wizard – Kartenspiel für alle</title>
     <meta name="theme-color" content="#140f3a">
@@ -109,6 +109,19 @@
         .lobby-box input[type=text], .lobby-box input:not([type]), .lobby-box select { background: rgba(3,2,16,.6); border: 1px solid rgba(200,186,255,.28); color: #fff; }
         .lobby-box input:focus, .lobby-box select:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(94,234,212,.15); outline: none; }
         .room-code { letter-spacing: .28em; font-variant-numeric: tabular-nums; color: var(--gold); text-shadow: 0 0 18px rgba(246,210,122,.5); }
+        /* Lobby usability/accessibility refinements */
+        button, select, input, label { touch-action: manipulation; }
+        body .lobby-muted { color: rgba(226,220,255,.85); font-size: .8125rem; line-height: 1.35; }
+        .lobby-actions { display:grid; grid-template-columns:1fr 1fr; gap:.5rem; margin-top:.6rem; }
+        .lobby-action { min-height:44px; display:inline-flex; align-items:center; justify-content:center; gap:.4rem; padding:.45rem .6rem; border-radius:.7rem; font-size:.875rem; color:#c9fff3; border:1px solid rgba(94,234,212,.4); background:rgba(94,234,212,.08); transition:.2s; }
+        .lobby-action:hover, .lobby-action:focus-visible { background:rgba(94,234,212,.2); color:#fff; border-color:rgba(94,234,212,.75); outline:none; }
+        .lobby-action.primary-invite { border-color:rgba(246,210,122,.6); background:rgba(246,210,122,.12); color:#ffe9a8; }
+        .lobby-action.primary-invite:hover, .lobby-action.primary-invite:focus-visible { background:rgba(246,210,122,.25); color:#fff; }
+        .room-join label { display:block; margin-bottom:.4rem; }
+        body .room-join button { min-height:44px; font-size:.875rem; color:#f1ecff; border:1px solid rgba(200,186,255,.4); background:rgba(150,120,255,.14); border-radius:.7rem; }
+        body .room-join button:hover, body .room-join button:focus-visible { background:rgba(150,120,255,.28); border-color:rgba(246,210,122,.6); color:#fff; outline:none; }
+        .player-slot.open:hover { transform:none; border-color: rgba(200,186,255,.16); }
+        .toggle { min-width:42px; }
         .room-join { margin-top:.85rem; padding-top:.8rem; border-top:1px solid rgba(255,255,255,.1); }
         .room-join input { width:100%; min-width:0; border:1px solid rgba(200,186,255,.3); border-radius:.7rem; background:rgba(3,2,16,.6); color:#fff3c4; padding:.55rem .65rem; text-align:center; text-transform:uppercase; letter-spacing:.16em; outline:none; }
         .room-join input:focus { border-color: var(--teal); box-shadow:0 0 0 3px rgba(94,234,212,.15); }
@@ -437,16 +450,16 @@
     <div id="lobby-screen" class="fixed inset-0 z-[100] lobby-backdrop flex items-start justify-center p-4 overflow-y-auto">
         <div class="lobby-card w-full max-w-4xl rounded-3xl p-5 sm:p-8 my-auto">
             <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-7">
-                <div><p class="text-xs uppercase tracking-[.3em] text-amber-300/70 mb-2">Spielraum</p><h1 class="text-3xl sm:text-5xl font-bold text-amber-300">Bereit für die nächste Runde?</h1><p class="lobby-sub mt-3">Teile deinen Raumcode oder Einladungslink mit Freunden. Freie Plätze übernehmen Bots.</p></div>
-                <div class="lobby-box rounded-2xl px-4 py-3 text-center sm:min-w-[250px]"><div class="text-xs text-indigo-100/60">Dein Name</div><input id="player-name" maxlength="20" placeholder="Name eingeben" aria-label="Dein Name" type="text" class="w-full mt-1 rounded-lg px-3 py-2 text-center"><div class="text-xs text-indigo-100/60 mt-3">Dein Raumcode</div><div class="room-code text-xl font-bold text-amber-300">WIZ-····</div><div class="flex justify-center gap-4 mt-1"><button id="copy-code-btn" onclick="copyRoomCode()" class="text-xs text-emerald-200 hover:text-white">Code kopieren</button><button id="copy-link-btn" onclick="copyInviteLink()" class="text-xs text-emerald-200 hover:text-white">Einladungslink</button></div><div class="room-join"><input id="join-room-code" maxlength="8" placeholder="WIZ-ABCD" aria-label="Raumcode eines Freundes"><button onclick="joinRoom()">Mit Raum verbinden →</button><div id="join-msg" class="text-xs mt-2 hidden" role="status"></div></div></div>
+                <div><p class="text-xs uppercase tracking-[.3em] text-amber-300/70 mb-2">Spielraum</p><h1 class="text-3xl sm:text-5xl font-bold text-amber-300">Bereit für die nächste Runde?</h1><p class="lobby-sub mt-3">Teile deinen Raumcode oder Einladungslink mit Freunden.</p></div>
+                <div class="lobby-box rounded-2xl px-4 py-3 text-center sm:min-w-[250px]"><label for="player-name" class="block text-xs lobby-muted">Dein Name</label><input id="player-name" maxlength="20" placeholder="Name eingeben" autocomplete="nickname" type="text" class="w-full mt-1 rounded-lg px-3 py-2 text-center"><div class="lobby-muted mt-3">Dein Raumcode</div><div class="room-code text-xl font-bold text-amber-300">WIZ-····</div><div class="lobby-actions"><button id="copy-link-btn" type="button" onclick="copyInviteLink()" class="lobby-action primary-invite">🔗 Einladungslink</button><button id="copy-code-btn" type="button" onclick="copyRoomCode()" class="lobby-action">📋 Code kopieren</button></div><div class="room-join"><label for="join-room-code" class="lobby-muted">Einem Raum beitreten</label><input id="join-room-code" maxlength="8" placeholder="Code, z. B. WIZ-ABCD" autocomplete="off" autocapitalize="characters"><button type="button" onclick="joinRoom()">Mit Raum verbinden →</button><div id="join-msg" class="text-xs mt-2 hidden" role="status"></div></div></div>
             </div>
             <div class="grid lg:grid-cols-[1.25fr_.75fr] gap-5">
-                <section><div class="flex items-center justify-between mb-3"><h2 class="font-bold text-xl">Spieler <span id="lobby-count" class="text-sm font-normal text-indigo-100/60">(1/4 Spieler)</span></h2><span id="lobby-badge" class="text-xs rounded-full bg-teal-300/10 text-teal-200 border border-teal-300/30 px-3 py-1">Dein Raum</span></div>
+                <section><div class="flex items-center justify-between mb-3"><h2 class="font-bold text-xl">Spieler <span id="lobby-count" class="text-sm font-normal lobby-muted">(1/4 Spieler)</span></h2><span id="lobby-badge" class="text-xs rounded-full bg-teal-300/10 text-teal-200 border border-teal-300/30 px-3 py-1">Dein Raum</span></div>
                     <div id="lobby-slots" class="grid sm:grid-cols-2 gap-3"></div>
                 </section>
-                <aside class="lobby-box rounded-2xl p-4 sm:p-5"><h2 class="font-bold text-xl mb-4">Spieloptionen</h2><label class="flex items-center justify-between gap-3 mb-4"><span><span class="block font-bold">Rundenanzahl</span><span class="text-xs text-indigo-100/60">1 bis 15 Runden auswählbar</span></span><select id="rounds-count" class="rounded-lg px-3 py-2"><option value="1">1</option><option value="5">5</option><option value="10">10</option><option value="15" selected>15</option></select></label><label class="flex items-center justify-between gap-3 mb-5"><span><span class="block font-bold">Schnellmodus</span><span class="text-xs text-indigo-100/60">Kürzere Wartezeiten</span></span><input id="fast-mode" type="checkbox" class="toggle"></label><button id="start-btn" onclick="enterArena()" class="app-button w-full rounded-xl py-3 font-bold text-lg disabled:opacity-60 disabled:cursor-not-allowed">Spiel starten →</button><p id="start-hint" class="text-center text-xs text-indigo-100/50 mt-3">Freie Plätze werden mit Bots besetzt.</p><button type="button" onclick="openRules()" class="ghost-button w-full rounded-xl py-2 mt-4 text-sm">📜 Spielregeln</button></aside>
+                <aside class="lobby-box rounded-2xl p-4 sm:p-5"><h2 class="font-bold text-xl mb-4">Spieloptionen</h2><label class="flex items-center justify-between gap-3 mb-4"><span><span class="block font-bold">Rundenanzahl</span><span class="lobby-muted">Wähle 1, 5, 10 oder 15 Runden</span></span><select id="rounds-count" class="rounded-lg px-3 py-2"><option value="1">1</option><option value="5">5</option><option value="10">10</option><option value="15" selected>15</option></select></label><label class="flex items-center justify-between gap-3 mb-5"><span><span class="block font-bold">Schnellmodus</span><span class="lobby-muted">Kürzere Wartezeiten</span></span><input id="fast-mode" type="checkbox" class="toggle"></label><button id="start-btn" onclick="enterArena()" class="app-button w-full rounded-xl py-3 font-bold text-lg disabled:opacity-60 disabled:cursor-not-allowed">Spiel starten →</button><p id="start-hint" class="text-center lobby-muted mt-3">Freie Plätze werden mit Bots besetzt.</p><button type="button" onclick="openRules()" class="ghost-button w-full rounded-xl py-2 mt-4 text-sm">📜 Spielregeln</button></aside>
             </div>
-            <div class="ad-container mt-6 rounded-2xl p-3 overflow-hidden" aria-label="Werbung">
+            <div class="ad-container mt-10 rounded-2xl p-3 overflow-hidden" aria-label="Werbung">
                 <div class="text-center text-xs uppercase tracking-[.25em] text-amber-200/60 mb-2">Werbung</div>
                 <!-- w -->
                 <ins class="adsbygoogle"
@@ -459,7 +472,7 @@
                     (adsbygoogle = window.adsbygoogle || []).push({});
                 </script>
             </div>
-            <p class="text-center text-xs mt-4"><a href="datenschutz.html" class="text-indigo-100/60 hover:text-amber-200 underline underline-offset-2">Datenschutzerklärung</a></p>
+            <p class="text-center text-xs mt-4"><a href="datenschutz.html" class="lobby-muted hover:text-amber-200 underline underline-offset-2">Datenschutzerklärung</a></p>
         </div>
     </div>
 
@@ -978,10 +991,10 @@
             if (!box) return;
             let n = 0;
             box.innerHTML = lobbyState.seats.map((s, i) => {
-                if (!s) return `<div class="player-slot rounded-2xl p-4 flex items-center gap-3"><div class="avatar bg-white/10 text-white/50">+</div><div class="flex-1"><div class="font-bold text-white/70">Freier Platz</div><div class="text-xs text-indigo-200/60">Wartet auf Spieler · sonst Bot</div></div></div>`;
+                if (!s) return `<div class="player-slot open rounded-2xl p-4 flex items-center gap-3"><div class="avatar bg-white/10 text-white/60" aria-hidden="true">·</div><div class="flex-1"><div class="font-bold text-white/80">Freier Platz</div><div class="lobby-muted">Wartet auf Spieler</div></div></div>`;
                 n++;
                 const role = (s.kind === 'host' ? 'Host' : 'Gast') + (i === net.mySeat ? ' · Du' : '');
-                return `<div class="player-slot ready rounded-2xl p-4 flex items-center gap-3"><div class="avatar" style="background:${SEAT_COLORS[i]}">${esc((s.name[0] || '?').toUpperCase())}</div><div class="flex-1 min-w-0"><div class="font-bold truncate">${esc(s.name)}</div><div class="text-xs text-indigo-200/70">${role} · bereit</div></div><span class="text-emerald-300">✓</span></div>`;
+                return `<div class="player-slot ready rounded-2xl p-4 flex items-center gap-3"><div class="avatar" style="background:${SEAT_COLORS[i]}">${esc((s.name[0] || '?').toUpperCase())}</div><div class="flex-1 min-w-0"><div class="font-bold truncate">${esc(s.name)}</div><div class="lobby-muted">${role} · bereit</div></div><span class="text-emerald-300">✓</span></div>`;
             }).join('');
             document.getElementById('lobby-count').textContent = `(${n}/4 Spieler)`;
             const rounds = document.getElementById('rounds-count');
@@ -1396,14 +1409,14 @@
         function copyRoomCode() {
             if (navigator.clipboard) navigator.clipboard.writeText(net.code);
             const btn = document.getElementById('copy-code-btn');
-            if (btn) { btn.innerText = 'Kopiert ✓'; setTimeout(() => btn.innerText = 'Code kopieren', 1400); }
+            if (btn) { btn.innerText = 'Kopiert ✓'; setTimeout(() => btn.innerText = '📋 Code kopieren', 1400); }
         }
         function copyInviteLink() {
             const link = `${location.origin}${location.pathname}?room=${net.code}`;
             if (navigator.share && matchMedia('(pointer: coarse)').matches) { navigator.share({ title: 'Mystic Wizard', text: 'Spiel mit mir Mystic Wizard!', url: link }).catch(() => {}); return; }
             if (navigator.clipboard) navigator.clipboard.writeText(link);
             const btn = document.getElementById('copy-link-btn');
-            if (btn) { btn.innerText = 'Link kopiert ✓'; setTimeout(() => btn.innerText = 'Einladungslink', 1400); }
+            if (btn) { btn.innerText = 'Link kopiert ✓'; setTimeout(() => btn.innerText = '🔗 Einladungslink', 1400); }
         }
 
         // ================= Spielablauf (nur beim Host) =================
