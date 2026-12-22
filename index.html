@@ -118,7 +118,7 @@
         /* Klare Ziffern: Zierschriften zeigen die 1 als "I" */
         :root { --font-num: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Roboto, Arial, sans-serif; }
         body .chip b, body .bid-btn, body #ui-round, body #score-round-num, body .score-table td,
-        body .card-corner .cv, body .num-badge, body .card-art .big-num, body #rounds-count {
+        body .card-corner .cv, body .num-badge, body .card-art .big-num, body #rounds-count, body .stat-tile b {
             font-family: var(--font-num); font-variant-numeric: lining-nums tabular-nums; font-weight: 800;
         }
         /* Karten: Ecke unten rechts nicht auf den Kopf stellen (6 sah aus wie 9); bei Zauberer/Narr entfällt sie, damit der Titel nicht abgeschnitten wird */
@@ -412,6 +412,29 @@
         .trump-choice { background-size: cover !important; background-position: center !important; }
         .trump-choice svg { filter: drop-shadow(0 2px 4px rgba(0,0,0,.8)); }
 
+        /* ---------- Statistik & Erfolge ---------- */
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
+        .stat-tile { text-align: center; padding: .7rem .3rem; border-radius: 12px; background: rgba(0,0,0,.28); border: 1px solid rgba(255,255,255,.1); }
+        .stat-tile b { display: block; font-size: 1.35rem; line-height: 1.2; color: var(--gold); font-weight: 800; }
+        .stat-tile span { font-size: .74rem; color: var(--text-soft); }
+        .badge-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem; }
+        .badge { display: flex; gap: .75rem; align-items: center; padding: .6rem .7rem; border-radius: 12px; background: rgba(0,0,0,.22); border: 1px solid rgba(255,255,255,.08); text-align: left; }
+        .badge > div { flex: 1; min-width: 0; }
+        .badge p { margin: 0; font-size: .82rem; line-height: 1.35; color: var(--text-soft); }
+        .badge small { font-size: .72rem; color: var(--text-soft); }
+        .badge-icon { flex: none; width: 2.6rem; height: 2.6rem; display: grid; place-items: center; font-size: 1.35rem; border-radius: 50%; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); }
+        .badge:not(.done) .badge-icon { filter: grayscale(1); opacity: .55; }
+        .badge.done { border-color: rgba(246,210,122,.45); background: rgba(246,210,122,.08); }
+        .badge.done .badge-icon, .badge-new .badge-icon { background: radial-gradient(circle at 40% 30%, #5b3fc4, #1d1250); border-color: var(--gold); }
+        .badge-check { font-size: .74rem; color: var(--teal); white-space: nowrap; }
+        .badge-bar { height: 5px; margin-top: .35rem; border-radius: 9px; background: rgba(255,255,255,.12); overflow: hidden; }
+        .badge-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #e3a94b, #f6d27a); }
+        .new-badges { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; margin: 0 0 1.2rem; }
+        .badge-new { display: flex; align-items: center; gap: .65rem; padding: .5rem 1rem .5rem .5rem; border-radius: 999px; text-align: left; background: rgba(246,210,122,.12); border: 1px solid rgba(246,210,122,.6); animation: badge-pop .6s cubic-bezier(.2,1.5,.4,1) both; }
+        .badge-new small { display: block; font-size: .72rem; line-height: 1.2; color: var(--text-soft); }
+        .badge-new b { color: var(--gold); }
+        @keyframes badge-pop { from { transform: scale(.5); opacity: 0; } }
+
         /* ---------- 3D-Karten ---------- */
         .hand-card-container, .table-card, #trump-card-container { perspective: 620px; }
         #trump-card-container { perspective: 420px; }
@@ -536,7 +559,7 @@
                 <section><div class="flex items-center justify-between mb-3"><h2 class="font-bold text-xl">Spieler <span id="lobby-count" class="text-sm font-normal lobby-muted">(1/4 Spieler)</span></h2><span id="lobby-badge" class="text-xs rounded-full bg-teal-300/10 text-teal-200 border border-teal-300/30 px-3 py-1">Dein Raum</span></div>
                     <div id="lobby-slots" class="grid sm:grid-cols-2 gap-3"></div>
                 </section>
-                <aside class="lobby-box rounded-2xl p-4 sm:p-5"><h2 class="font-bold text-xl mb-4">Spieloptionen</h2><label class="flex items-center justify-between gap-3 mb-4"><span><span class="block font-bold">Rundenanzahl</span><span class="lobby-muted">Wähle 1, 5, 10 oder 15 Runden</span></span><select id="rounds-count" class="rounded-lg px-3 py-2"><option value="1">1</option><option value="5">5</option><option value="10">10</option><option value="15" selected>15</option></select></label><label class="flex items-center justify-between gap-3 mb-5"><span><span class="block font-bold">Schnellmodus</span><span class="lobby-muted">Kürzere Wartezeiten</span></span><input id="fast-mode" type="checkbox" class="toggle"></label><button id="start-btn" onclick="enterArena()" class="app-button w-full rounded-xl py-3 font-bold text-lg disabled:opacity-60 disabled:cursor-not-allowed">Spiel starten →</button><p id="start-hint" class="text-center lobby-muted mt-3">Freie Plätze werden mit Bots besetzt.</p><button type="button" onclick="openRules()" class="ghost-button w-full rounded-xl py-2 mt-4 text-sm">📜 Spielregeln</button></aside>
+                <aside class="lobby-box rounded-2xl p-4 sm:p-5"><h2 class="font-bold text-xl mb-4">Spieloptionen</h2><label class="flex items-center justify-between gap-3 mb-4"><span><span class="block font-bold">Rundenanzahl</span><span class="lobby-muted">Wähle 1, 5, 10 oder 15 Runden</span></span><select id="rounds-count" class="rounded-lg px-3 py-2"><option value="1">1</option><option value="5">5</option><option value="10">10</option><option value="15" selected>15</option></select></label><label class="flex items-center justify-between gap-3 mb-4"><span><span class="block font-bold">Bot-Stärke</span><span class="lobby-muted">Wie gut die Bots spielen</span></span><select id="bot-level" class="rounded-lg px-3 py-2"><option value="leicht">Leicht</option><option value="mittel" selected>Mittel</option><option value="schwer">Schwer</option></select></label><label class="flex items-center justify-between gap-3 mb-5"><span><span class="block font-bold">Schnellmodus</span><span class="lobby-muted">Kürzere Wartezeiten</span></span><input id="fast-mode" type="checkbox" class="toggle"></label><button id="start-btn" onclick="enterArena()" class="app-button w-full rounded-xl py-3 font-bold text-lg disabled:opacity-60 disabled:cursor-not-allowed">Spiel starten →</button><p id="start-hint" class="text-center lobby-muted mt-3">Freie Plätze werden mit Bots besetzt.</p><button type="button" onclick="openRules()" class="ghost-button w-full rounded-xl py-2 mt-4 text-sm">📜 Spielregeln</button><button type="button" onclick="openStats()" class="ghost-button w-full rounded-xl py-2 mt-2 text-sm">🏆 Statistik &amp; Erfolge <span id="stats-summary" class="chip"></span></button></aside>
             </div>
             <div class="ad-container mt-10 rounded-2xl p-3 overflow-hidden" aria-label="Werbung">
                 <div class="text-center text-xs uppercase tracking-[.25em] text-amber-200/60 mb-2">Werbung</div>
@@ -660,6 +683,19 @@
         </div>
     </div>
 
+    <!-- Statistik & Erfolge -->
+    <div id="stats-modal" class="modal-backdrop fixed inset-0 z-[120] flex items-center justify-center hidden p-4" onclick="if (event.target === this) closeStats()">
+        <div class="glass-panel p-5 sm:p-8 rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+            <h2 class="text-2xl sm:text-3xl font-bold mb-4 modal-title text-center">Deine Statistik</h2>
+            <div id="stats-grid" class="stats-grid"></div>
+            <div class="flex items-center justify-between mt-6 mb-2"><h3 class="font-bold text-lg" style="color:var(--gold)">Erfolge</h3><span id="badge-count" class="chip"></span></div>
+            <ul id="badge-list" class="badge-list"></ul>
+            <p class="lobby-muted text-center mt-4">Wird nur auf diesem Gerät gespeichert.</p>
+            <div class="text-center mt-4"><button onclick="closeStats()" class="app-button rounded-xl px-8 py-3 font-bold">Schließen</button></div>
+            <div class="text-center mt-3"><button onclick="resetStats()" class="lobby-muted underline underline-offset-2 p-2">Statistik löschen</button></div>
+        </div>
+    </div>
+
     <!-- Reaktionen -->
     <div id="reaction-bar" class="glass-panel hidden" aria-label="Reaktionen">
         <button onclick="sendReaction('👏')" aria-label="Applaus">👏</button>
@@ -672,6 +708,7 @@
     <div id="scoreboard-modal" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center hidden">
         <div class="glass-panel p-6 sm:p-8 rounded-2xl flex flex-col items-center w-11/12 max-w-2xl max-h-[90vh] overflow-y-auto">
             <h2 class="text-3xl font-bold mb-6 modal-title">Punktestand</h2>
+            <div id="new-badges" class="new-badges hidden" aria-live="polite"></div>
             <table class="score-table w-full text-left border-collapse">
                 <thead>
                     <tr class="border-b border-amber-300/30">
@@ -871,14 +908,14 @@
 
         // --- Logik Kern ---
 
+        function allCards() {
+            const list = [];
+            for (const s of suits) for (const v of values) list.push({ id: `c${list.length}`, suit: s, value: v });
+            return list;
+        }
+
         function initDeck() {
-            gameState.deck = [];
-            let id = 0;
-            for (let s of suits) {
-                for (let v of values) {
-                    gameState.deck.push({ id: `c${id++}`, suit: s, value: v });
-                }
-            }
+            gameState.deck = allCards();
             // Shuffle (Fisher-Yates)
             for (let i = gameState.deck.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
@@ -944,6 +981,93 @@
         }
         function openRules() { document.getElementById('rules-modal').classList.remove('hidden'); }
         function closeRules() { document.getElementById('rules-modal').classList.add('hidden'); }
+
+        // ---------- Statistik & Erfolge (nur auf diesem Gerät gespeichert) ----------
+        const STATS_KEY = 'mw-stats';
+        const emptyStats = () => ({ games: 0, wins: 0, rounds: 0, hits: 0, streak: 0, bestStreak: 0, bestScore: null, hardWins: 0, badges: {}, last: '' });
+        const BADGES = [
+            { id: 'treffer', icon: '🎯', name: 'Volltreffer', text: 'Sag deine Stiche genau voraus', goal: 1, val: s => s.hits },
+            { id: 'serie3', icon: '✨', name: 'Hellseher', text: '3 richtige Tipps in Folge', goal: 3, val: s => s.bestStreak },
+            { id: 'serie5', icon: '🔮', name: 'Orakel', text: '5 richtige Tipps in Folge', goal: 5, val: s => s.bestStreak },
+            { id: 'treffer50', icon: '📜', name: 'Alter Meister', text: '50 richtige Tipps', goal: 50, val: s => s.hits },
+            { id: 'null', icon: '👻', name: 'Unsichtbar', text: '0 Stiche getippt und geschafft, ab Runde 5' },
+            { id: 'fuenf', icon: '⚡', name: 'Stichjäger', text: '5 oder mehr Stiche richtig getippt' },
+            { id: 'sieg', icon: '🏆', name: 'Erster Sieg', text: 'Gewinne ein Spiel', goal: 1, val: s => s.wins },
+            { id: 'siege10', icon: '👑', name: 'Seriensieger', text: 'Gewinne 10 Spiele', goal: 10, val: s => s.wins },
+            { id: 'schwer', icon: '🐉', name: 'Drachenbezwinger', text: 'Gewinne gegen 3 schwere Bots, ab 5 Runden', goal: 1, val: s => s.hardWins },
+            { id: 'punkte200', icon: '💎', name: 'Schatzkammer', text: '200 Punkte in einem Spiel', goal: 200, val: s => s.bestScore || 0 },
+            { id: 'perfekt', icon: '🌟', name: 'Makellos', text: 'Alle Tipps richtig in einem Spiel ab 5 Runden' },
+            { id: 'aufholen', icon: '🚀', name: 'Aufholjagd', text: 'Zur Halbzeit Letzter und trotzdem gewonnen, ab 5 Runden' }
+        ];
+        function loadStats() {
+            try {
+                const s = JSON.parse(localStorage.getItem(STATS_KEY));
+                if (s && typeof s === 'object') return { ...emptyStats(), ...s, badges: { ...s.badges } };
+            } catch (e) {}
+            return emptyStats();
+        }
+        function saveStats(s) { try { localStorage.setItem(STATS_KEY, JSON.stringify(s)); } catch (e) {} }
+
+        // Trägt eine beendete Runde ein und liefert die neu verdienten Erfolge
+        function recordRound(d) {
+            const seat = net.mySeat, r = d.rows[seat], s = loadStats();
+            const key = `${net.code}-${d.round}-${d.rows.map(x => x.score).join('/')}`;
+            if (!r || s.last === key) return [];
+            s.last = key;
+            const earned = new Set();
+            s.rounds++;
+            if (r.bid === r.tricks) {
+                s.hits++; s.streak++; s.bestStreak = Math.max(s.bestStreak, s.streak);
+                if (r.bid === 0 && d.round >= 5) earned.add('null');
+                if (r.bid >= 5) earned.add('fuenf');
+            } else s.streak = 0;
+
+            if (d.round >= d.maxRounds) {
+                s.games++;
+                s.bestScore = s.bestScore === null ? r.score : Math.max(s.bestScore, r.score);
+                const won = r.score === Math.max(...d.rows.map(x => x.score));
+                const h = gameState.history, long = d.maxRounds >= 5;
+                if (won) {
+                    s.wins++;
+                    if (long && d.level === 'schwer' && d.bots === 3) s.hardWins++;
+                    const half = h.find(x => x.round === Math.floor(d.maxRounds / 2));
+                    if (long && half && half.rows.every((x, i) => i === seat || x.score > half.rows[seat].score)) earned.add('aufholen');
+                }
+                if (long && h.length === d.maxRounds && h.every(x => x.rows[seat].bid === x.rows[seat].tricks)) earned.add('perfekt');
+            }
+            const fresh = BADGES.filter(b => !s.badges[b.id] && (earned.has(b.id) || (b.val && b.val(s) >= b.goal)));
+            fresh.forEach(b => { s.badges[b.id] = 1; });
+            saveStats(s);
+            return fresh;
+        }
+        function showNewBadges(list) {
+            const box = document.getElementById('new-badges');
+            box.innerHTML = list.map(b => `<div class="badge-new"><span class="badge-icon">${b.icon}</span><span><small>Neuer Erfolg</small><b>${b.name}</b></span></div>`).join('');
+            box.classList.toggle('hidden', !list.length);
+        }
+        const percent = (a, b) => b ? `${Math.round(a / b * 100)} %` : '–';
+        function renderStats() {
+            const s = loadStats(), got = BADGES.filter(b => s.badges[b.id]).length;
+            const summary = document.getElementById('stats-summary');
+            if (summary) summary.textContent = `${got}/${BADGES.length} Erfolge`;
+            document.getElementById('stats-grid').innerHTML = [
+                [s.games, 'Spiele'], [s.wins, 'Siege'], [percent(s.wins, s.games), 'Siegquote'],
+                [percent(s.hits, s.rounds), 'Tipps richtig'], [s.bestStreak, 'Beste Serie'], [s.bestScore ?? '–', 'Bestes Ergebnis']
+            ].map(([v, l]) => `<div class="stat-tile"><b>${v}</b><span>${l}</span></div>`).join('');
+            document.getElementById('badge-count').textContent = `${got} von ${BADGES.length}`;
+            document.getElementById('badge-list').innerHTML = BADGES.map(b => {
+                const done = !!s.badges[b.id], v = b.val ? Math.max(0, Math.min(b.goal, b.val(s))) : 0;
+                const bar = !done && b.goal > 1 ? `<div class="badge-bar"><i style="width:${v / b.goal * 100}%"></i></div><small>${v}/${b.goal}</small>` : '';
+                return `<li class="badge ${done ? 'done' : ''}"><span class="badge-icon" aria-hidden="true">${b.icon}</span><div><b>${b.name}</b>${done ? ' <span class="badge-check">✓ geschafft</span>' : ''}<p>${b.text}</p>${bar}</div></li>`;
+            }).join('');
+        }
+        function openStats() { renderStats(); document.getElementById('stats-modal').classList.remove('hidden'); }
+        function closeStats() { document.getElementById('stats-modal').classList.add('hidden'); }
+        function resetStats() {
+            if (!confirm('Statistik und Erfolge wirklich löschen? Das lässt sich nicht rückgängig machen.')) return;
+            try { localStorage.removeItem(STATS_KEY); } catch (e) {}
+            renderStats();
+        }
 
         // ================= Multiplayer (PeerJS, Host-gesteuert) =================
         // Der Host führt das Spiel; Gäste spiegeln die Ereignisse und schicken nur ihre Entscheidungen.
@@ -1118,7 +1242,7 @@
         function computeLobby() {
             const seats = [{ name: getPlayerName() || 'Host', kind: 'host' }, null, null, null];
             for (const g of net.guests.values()) seats[g.seat] = { name: g.name, kind: 'guest' };
-            return { seats, rounds: Number.parseInt(document.getElementById('rounds-count')?.value || '15', 10) };
+            return { seats, rounds: Number.parseInt(document.getElementById('rounds-count')?.value || '15', 10), level: botLevel() };
         }
         function publishLobby() {
             if (!net.isHost) return;
@@ -1140,16 +1264,18 @@
             }).join('');
             document.getElementById('lobby-count').textContent = `(${n}/4 Spieler)`;
             const rounds = document.getElementById('rounds-count');
+            const level = document.getElementById('bot-level');
             const start = document.getElementById('start-btn');
             const hint = document.getElementById('start-hint');
             const badge = document.getElementById('lobby-badge');
             if (net.isHost) {
-                rounds.disabled = false;
+                rounds.disabled = false; level.disabled = false;
                 start.disabled = false; start.textContent = 'Spiel starten →';
                 hint.textContent = n < 4 ? `Freie Plätze (${4 - n}) werden mit Bots besetzt.` : 'Alle Plätze sind besetzt.';
                 badge.textContent = n > 1 ? 'Du bist Host' : 'Dein Raum';
             } else {
                 rounds.value = String(lobbyState.rounds); rounds.disabled = true;
+                level.value = BOT_LEVELS[lobbyState.level] ? lobbyState.level : 'mittel'; level.disabled = true;
                 start.disabled = true; start.textContent = 'Warte auf den Host…';
                 hint.textContent = 'Der Host startet das Spiel.';
                 badge.textContent = 'Verbunden';
@@ -1377,6 +1503,7 @@
                     if (d.round === 1) gameState.history = [];
                     gameState.phase = 'init'; gameState.currentTrick = []; gameState.leadSuit = null; updateLeadSuit();
                     gameState.trumpCard = null; gameState.trumpSuit = null;
+                    gameState.seen = []; gameState.voids = [{}, {}, {}, {}];
                     document.getElementById('scoreboard-modal').classList.add('hidden');
                     document.getElementById('ui-round').innerText = `${d.round}/${d.maxRounds}`;
                     document.getElementById('trick-zone').innerHTML = '';
@@ -1439,6 +1566,8 @@
                     playCardToTable(d.card, pos(d.seat), p.name);
                     sfx('card');
                     gameState.currentTrick.push({ playerIndex: d.seat, card: d.card });
+                    (gameState.seen ||= []).push(d.card);
+                    if (gameState.voids && suits.includes(gameState.leadSuit) && d.card.suit !== gameState.leadSuit && d.card.value !== 'N' && d.card.value !== 'W') gameState.voids[d.seat][gameState.leadSuit] = true;
                     if (!gameState.leadSuit) {
                         if (d.card.value === 'W') gameState.leadSuit = 'W';
                         else if (d.card.value !== 'N') gameState.leadSuit = d.card.suit;
@@ -1484,6 +1613,7 @@
             gameState.history = gameState.history.filter(h => h.round !== d.round);
             gameState.history.push({ round: d.round, rows: d.rows });
             renderHistory();
+            showNewBadges(recordRound(d));
             sfx('end');
             const tbody = document.getElementById('score-table-body');
             tbody.innerHTML = '';
@@ -1731,7 +1861,7 @@
                 const roundScore = p.bid === p.tricks ? 20 + 10 * p.tricks : -10 * Math.abs(p.bid - p.tricks);
                 return { bid: p.bid, tricks: p.tricks, roundScore, score: p.score + roundScore };
             });
-            emit('roundEnd', { round: gameState.round, maxRounds: gameState.maxRounds, rows });
+            emit('roundEnd', { round: gameState.round, maxRounds: gameState.maxRounds, rows, level: botLevel(), bots: gameState.players.filter(p => p.kind === 'bot').length });
             rows.forEach((r, i) => {
                 if (gameState.players[i].kind !== 'bot' || Math.random() > .3) return;
                 const emoji = r.roundScore > 0 ? (r.tricks >= 3 ? '🔥' : '👏') : r.roundScore <= -20 ? '😮' : '😅';
@@ -1786,9 +1916,11 @@
 
         async function botDecide(seat, kind) {
             const p = gameState.players[seat];
+            // Springt ein Bot für einen Menschen ein, spielt er immer auf Mittel
+            const level = BOT_LEVELS[p.kind === 'bot' ? botLevel() : 'mittel'];
             if (kind === 'bid') {
                 await delay(1000 + Math.random() * 1000);
-                return botBid(p.hand);
+                return botBid(seat, level);
             }
             if (kind === 'trump') {
                 await delay(1500);
@@ -1796,7 +1928,131 @@
                 return [...suits].sort((a, b) => weight(b) - weight(a) || Math.random() - .5)[0];
             }
             await delay(1200);
-            return botPlay(seat);
+            return botPlay(seat, level);
+        }
+
+        // ---------- Bot-Stufen ----------
+        const BOT_LEVELS = {
+            leicht: { label: 'Leicht', mistake: .55, noise: 2.6 },
+            mittel: { label: 'Mittel', mistake: .3, noise: 1.3 },
+            schwer: { label: 'Schwer', mistake: 0, noise: 1.3, smart: true, slip: .2 } // slip: spielt manchmal nur nach Gefühl, damit man ihn schlagen kann
+        };
+        function botLevel() {
+            const v = document.getElementById('bot-level')?.value;
+            return BOT_LEVELS[v] ? v : 'mittel';
+        }
+
+        // Schwere Bots: spielen viele mögliche Kartenverteilungen durch und wählen den Zug mit den meisten Punkten.
+        // Sie kennen nur die eigene Hand und was offen auf dem Tisch lag, nie die Karten der anderen.
+        const simCard = c => ({ id: c.id, s: c.suit, v: c.value === 'W' ? 14 : c.value === 'N' ? 0 : parseInt(c.value, 10) });
+        const simBeats = (c, b, trump) => !b || (b.v === 14 ? false : c.v === 14 ? true : c.v === 0 ? false : b.v === 0 ? true : c.s === b.s ? c.v > b.v : c.s === trump);
+        const simLead = (lead, c) => lead || (c.v === 14 ? 'W' : c.v === 0 ? null : c.s);
+        const simPower = (c, trump, lead) => c.v === 14 ? 100 : c.v === 0 ? 0 : c.s === trump ? 60 + c.v : c.s === lead ? 30 + c.v : c.v;
+        function simValid(hand, lead) {
+            if (!lead || lead === 'W' || !hand.some(c => c.s === lead && c.v > 0 && c.v < 14)) return hand;
+            return hand.filter(c => c.s === lead || c.v === 0 || c.v === 14);
+        }
+        function simPick(hand, best, count, lead, trump, need) {
+            const valid = simValid(hand, lead);
+            let lo = null, hi = null, winLo = null, winHi = null, winSafe = null, loseHi = null;
+            for (const c of valid) {
+                const p = simPower(c, trump, lead);
+                if (!lo || p < lo.p) lo = { c, p };
+                if (!hi || p > hi.p) hi = { c, p };
+                if (count && simBeats(c, best, trump)) {
+                    if (!winLo || p < winLo.p) winLo = { c, p };
+                    if (!winHi || p > winHi.p) winHi = { c, p };
+                    if (p >= 60 && (!winSafe || p < winSafe.p)) winSafe = { c, p };
+                } else if (count && (!loseHi || p > loseHi.p)) loseHi = { c, p };
+            }
+            if (!count) return (need > 0 ? hi : lo).c;
+            if (need > 0) return (!winLo ? lo : count === 3 ? winLo : winSafe || winHi).c;
+            return (loseHi || hi).c;
+        }
+        // Spielt eine Runde zu Ende; st wird dabei verändert
+        function simPlayout(st, trump, bids) {
+            const { hands, tricks } = st;
+            let { seat, best, bestSeat, count, lead } = st;
+            while (count || hands[seat].length) {
+                while (count < 4) {
+                    const c = st.first || simPick(hands[seat], best, count, lead, trump, bids[seat] - tricks[seat]);
+                    st.first = null;
+                    hands[seat].splice(hands[seat].indexOf(c), 1);
+                    if (simBeats(c, best, trump)) { best = c; bestSeat = seat; }
+                    lead = simLead(lead, c);
+                    count++; seat = (seat + 1) % 4;
+                }
+                tricks[bestSeat]++; seat = bestSeat;
+                best = null; count = 0; lead = null;
+            }
+            return tricks;
+        }
+        const simScore = (bid, t) => bid === t ? 20 + 10 * t : -10 * Math.abs(bid - t);
+        // Verteilt alle unbekannten Karten zufällig auf die anderen, passend zu dem, was sie nicht bedienen konnten
+        function simDeal(seat, mine, unseen, sizes, voids) {
+            for (let tries = 0; ; tries++) {
+                const pool = [...unseen];
+                for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+                const hands = [[], [], [], []];
+                hands[seat] = [...mine];
+                let ok = true;
+                for (let s = 0; s < 4 && ok; s++) {
+                    if (s === seat) continue;
+                    for (let i = pool.length - 1; i >= 0 && hands[s].length < sizes[s]; i--) {
+                        const c = pool[i];
+                        if (tries < 8 && c.v > 0 && c.v < 14 && voids[s]?.[c.s]) continue;
+                        hands[s].push(c); pool.splice(i, 1);
+                    }
+                    if (hands[s].length < sizes[s]) ok = false;
+                }
+                if (ok || tries > 8) return hands;
+            }
+        }
+        function simUnseen(hand) {
+            const known = new Set([...hand, ...(gameState.seen || []), ...(gameState.trumpCard ? [gameState.trumpCard] : [])].map(c => c.id));
+            return allCards().filter(c => !known.has(c.id)).map(simCard);
+        }
+        const SIM_MS = 90;
+        function bestOption(options, run) {
+            const sum = options.map(() => 0), end = performance.now() + SIM_MS;
+            for (let n = 0; n < 400 && (n < 12 || performance.now() < end); n++) run(sum);
+            return options[sum.indexOf(Math.max(...sum))];
+        }
+        // Punktewert eines Ausgangs: eigene Punkte zählen, Punkte der anderen ein wenig dagegen
+        const simValue = (seat, bids, tricks) => tricks.reduce((a, t, s) => a + (s === seat ? 1 : -.1) * simScore(bids[s], t), 0);
+
+        function smartBid(seat) {
+            const hand = gameState.players[seat].hand, mine = hand.map(simCard), unseen = simUnseen(hand), trump = gameState.trumpSuit;
+            const est = Math.round(expectedTricks(hand)), options = [];
+            for (let b = Math.max(0, est - 2); b <= Math.min(gameState.round, est + 2); b++) options.push(b);
+            const sizes = gameState.players.map(() => gameState.round);
+            return bestOption(options, sum => {
+                const deal = simDeal(seat, mine, unseen, sizes, {});
+                const base = gameState.players.map((p, s) => p.bid >= 0 ? p.bid : s === seat ? 0 : Math.round(expectedTricks(deal[s].map(c => ({ suit: c.s, value: c.v === 14 ? 'W' : c.v === 0 ? 'N' : c.v })))));
+                options.forEach((b, i) => {
+                    const bids = [...base]; bids[seat] = b;
+                    const t = simPlayout({ hands: deal.map(h => [...h]), tricks: [0, 0, 0, 0], seat: (gameState.dealerIndex + 1) % 4, best: null, bestSeat: -1, count: 0, lead: null }, trump, bids);
+                    sum[i] += simValue(seat, bids, t);
+                });
+            });
+        }
+        function smartPlay(seat, valid) {
+            const hand = gameState.players[seat].hand, mine = hand.map(simCard), unseen = simUnseen(hand), trump = gameState.trumpSuit;
+            const sizes = gameState.players.map(p => p.hand.length), bids = gameState.players.map(p => p.bid);
+            let best = null, bestSeat = -1, lead = null;
+            for (const t of gameState.currentTrick) {
+                const c = simCard(t.card);
+                if (simBeats(c, best, trump)) { best = c; bestSeat = t.playerIndex; }
+                lead = simLead(lead, c);
+            }
+            return bestOption(valid, sum => {
+                const deal = simDeal(seat, mine, unseen, sizes, gameState.voids || {});
+                valid.forEach((card, i) => {
+                    const hands = deal.map(h => [...h]);
+                    const t = simPlayout({ hands, tricks: gameState.players.map(p => p.tricks), seat, best, bestSeat, count: gameState.currentTrick.length, lead, first: hands[seat].find(c => c.id === card.id) }, trump, bids);
+                    sum[i] += simValue(seat, bids, t);
+                });
+            });
         }
 
         // Stärke einer Karte im aktuellen Stich (nur zum Sortieren)
@@ -1810,7 +2066,7 @@
         }
 
         // Tipp: erwartete Stiche aus Zauberern, Trümpfen und hohen Karten schätzen
-        function botBid(hand) {
+        function expectedTricks(hand) {
             const trump = gameState.trumpSuit;
             let e = 0;
             for (const c of hand) {
@@ -1821,17 +2077,22 @@
                 else e += v === 13 ? .55 : v === 12 ? .4 : v === 11 ? .25 : v >= 9 ? .1 : 0;
             }
             if (gameState.round >= 6) e *= .92; // mit vielen Karten sind hohe Nicht-Trümpfe unsicherer
-            const bid = Math.round(e + (Math.random() - .5) * 1.3); // bewusst ungenau, damit Bots schlagbar bleiben
+            return e;
+        }
+        function botBid(seat, level) {
+            if (level.smart && Math.random() >= level.slip) return smartBid(seat);
+            const e = expectedTricks(gameState.players[seat].hand);
+            const bid = Math.round(e + (Math.random() - .5) * level.noise); // bewusst ungenau, damit Bots schlagbar bleiben
             return Math.max(0, Math.min(gameState.round, bid));
         }
 
         // Spielen: gezielt den eigenen Tipp treffen (mit gelegentlichen Fehlern)
-        const BOT_MISTAKE = .3;
-        function botPlay(seat) {
+        function botPlay(seat, level) {
             const p = gameState.players[seat];
             const valid = getValidCards(p.hand);
             if (valid.length === 1) return valid[0];
-            if (Math.random() < BOT_MISTAKE) return valid[Math.floor(Math.random() * valid.length)]; // gelegentlicher Fehlgriff
+            if (level.smart && Math.random() >= level.slip) return smartPlay(seat, valid);
+            if (Math.random() < level.mistake) return valid[Math.floor(Math.random() * valid.length)]; // gelegentlicher Fehlgriff
             const byStr = [...valid].sort((a, b) => cardStrength(a) - cardStrength(b));
             const weakest = byStr[0], strongest = byStr[byStr.length - 1];
             const need = p.bid - p.tricks;
@@ -2050,6 +2311,7 @@
                     tbody.appendChild(tr);
                 });
                 renderHistory();
+                showNewBadges([]);
                 document.getElementById('next-round-btn').classList.add('hidden');
                 document.getElementById('close-score-btn').classList.remove('hidden');
                 document.getElementById('scoreboard-modal').classList.remove('hidden');
@@ -2092,7 +2354,7 @@
             initStarfield();
             initCardTilt();
             updateSoundBtn();
-            addEventListener('keydown', e => { if (e.key === 'Escape') closeRules(); });
+            addEventListener('keydown', e => { if (e.key === 'Escape') { closeRules(); closeStats(); } });
             document.querySelectorAll('[data-suit-icon]').forEach(b => b.innerHTML = svgIcon(SUIT_ICONS[b.dataset.suitIcon]));
             const nameInput = document.getElementById('player-name');
             try { const saved = localStorage.getItem('mw-name'); if (saved) nameInput.value = saved; } catch (e) {}
@@ -2106,6 +2368,13 @@
                 }, 300);
             });
             document.getElementById('rounds-count').addEventListener('change', publishLobby);
+            const levelSelect = document.getElementById('bot-level');
+            try { const l = localStorage.getItem('mw-bots'); if (BOT_LEVELS[l]) levelSelect.value = l; } catch (e) {}
+            levelSelect.addEventListener('change', () => {
+                try { localStorage.setItem('mw-bots', levelSelect.value); } catch (e) {}
+                publishLobby();
+            });
+            renderStats();
             document.getElementById('join-room-code').addEventListener('keydown', e => { if (e.key === 'Enter') joinRoom(); });
             // Die App startet in der Lobby mit einem eigenen Raum.
             startHosting();
