@@ -284,14 +284,11 @@
 
         /* Rückseite */
         .card-back {
-            background:
-                radial-gradient(circle at 50% 50%, rgba(246,210,122,.3), transparent 38%),
-                repeating-conic-gradient(from 0deg at 50% 50%, rgba(246,210,122,.08) 0 10deg, transparent 10deg 20deg),
-                linear-gradient(160deg, #2b1a6b, #120a35) !important;
+            background: var(--back-bg) !important;
             border: 1px solid #000 !important;
-            box-shadow: 0 8px 18px rgba(0,0,0,.55), inset 0 0 0 3px #120a35, inset 0 0 0 4.5px rgba(246,210,122,.7) !important;
+            box-shadow: 0 8px 18px rgba(0,0,0,.55), inset 0 0 0 3px var(--back-edge), inset 0 0 0 4.5px var(--back-line) !important;
         }
-        .card-back::before { content:'✦'; position:absolute; inset:0; display:grid; place-items:center; border:none; background:none; color: var(--gold); font-size: 2.6em; text-shadow: 0 0 10px #8b5cf6, 0 0 22px rgba(246,210,122,.7); }
+        .card-back::before { content: var(--back-sym); position:absolute; inset:0; display:grid; place-items:center; border:none; background:none; color: var(--back-ink); font-size: 2.6em; text-shadow: 0 0 10px var(--back-glow), 0 0 22px var(--back-line); }
 
         /* Hand */
         #player-hand {
@@ -412,6 +409,101 @@
         .card-inner.has-art::after { background: linear-gradient(115deg, rgba(255,255,255,.22) 0%, transparent 30%, transparent 70%, rgba(0,0,0,.15) 100%); }
         .trump-choice { background-size: cover !important; background-position: center !important; }
         .trump-choice svg { filter: drop-shadow(0 2px 4px rgba(0,0,0,.8)); }
+
+        /* ---------- Bedienung ---------- */
+        /* Zahlenkarten zeigen ihre Zahl oben in der Ecke und unten im Kreis, das reicht */
+        body .card-corner.br { display: none; }
+        #player-hand .picked .card3d { --ly: -64px; --s: 1.5; }
+        .hand-card-container.picked { z-index: 70 !important; }
+        #player-hand:has(.picked) { z-index: 45; }
+        .picked .card3d::before {
+            content: 'Nochmal tippen'; position: absolute; left: 50%; bottom: calc(100% + 5px); transform: translateX(-50%) translateZ(24px); white-space: nowrap;
+            padding: .15rem .5rem; border-radius: 99px; font: 700 .56rem/1.4 Inter, system-ui, sans-serif; color: #2a1606; background: var(--gold); box-shadow: 0 3px 8px rgba(0,0,0,.5);
+        }
+        .card-inner.is-trump::before { border: 2px solid var(--gold) !important; box-shadow: inset 0 0 12px rgba(246,210,122,.75), 0 0 8px rgba(246,210,122,.5); }
+        .trump-star { position: absolute; z-index: 4; left: 7%; top: 40%; width: 1.35em; height: 1.35em; display: grid; place-items: center; border-radius: 50%; font-size: .85em; line-height: 1; color: #2a1606; background: radial-gradient(circle at 40% 30%, #fff3c4, #e0a94a); box-shadow: 0 1px 4px rgba(0,0,0,.6); }
+        .card3d.live .trump-star { transform: translateZ(calc(var(--card-w) * .21)); }
+        @media (max-width: 400px) {
+            .app-nav { padding-inline: .6rem; } .app-nav > div { gap: .5rem !important; }
+            .app-nav #net-status { display: none; } .app-nav .app-brand { font-size: .95rem; letter-spacing: .06em; }
+        }
+
+        @media (max-width: 640px) and (max-height: 720px) {
+            #trump-area { --card-w: 40px; --card-h: 60px; --card-r: 6px; --card-fs: 7.5px; padding: .35rem .5rem; }
+            #trump-area .trump-label { margin-bottom: .2rem; font-size: .6rem; } #trump-area .lead-suit { margin-top: .25rem; font-size: .66rem; }
+            .bid-others { margin: -.3rem 0 .6rem; font-size: .76rem; line-height: 1.3; }
+        }
+
+        /* ---------- Überblick ---------- */
+        #table-info { position: absolute; top: .4rem; left: .4rem; z-index: 11; display: flex; flex-direction: column; align-items: flex-start; gap: .4rem; }
+        #bid-sum { padding: .35rem .65rem; border-radius: 12px; font-size: .74rem; line-height: 1.3; color: var(--text-soft); }
+        #bid-sum b { display: block; font-size: .95rem; color: var(--gold); }
+        #bid-sum.over em { color: #fda4af; } #bid-sum.under em { color: var(--teal); } #bid-sum em { font-style: normal; }
+        #last-trick-btn { padding: .45rem .65rem; font-size: .74rem; border-radius: 12px; }
+        @media (min-width: 640px) { #table-info { top: .75rem; left: 2rem; } #bid-sum, #last-trick-btn { font-size: .85rem; } }
+        .last-trick-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; --card-w: 62px; --card-h: 93px; --card-r: 8px; --card-fs: 11px; }
+        .last-trick-cards > div { display: flex; flex-direction: column; align-items: center; gap: .5rem; min-width: 0; font-size: .78rem; }
+        .last-trick-cards span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .last-trick-cards .won .card-inner { box-shadow: 0 0 0 2px var(--gold), 0 0 20px 5px rgba(246,210,122,.6); }
+        .last-trick-cards .won span { color: var(--gold); font-weight: 700; }
+        .bid-others { margin: -.7rem 0 1rem; font-size: .82rem; line-height: 1.4; color: var(--text-soft); }
+        .bid-others b { color: #fff; }
+
+        /* ---------- Karten der Gegner und Rückseiten ---------- */
+        .mini-hand { position: absolute; left: 0; right: 0; top: calc(100% + 5px); display: flex; justify-content: center; pointer-events: none; }
+        .mini-hand i { position: relative; flex: none; width: 17px; height: 25px; margin-left: -10.5px; border-radius: 3px; font-size: 4.5px; font-style: normal; }
+        .mini-hand i:first-child { margin-left: 0; }
+        .mini-hand i.card-back { box-shadow: 0 1px 3px rgba(0,0,0,.6), inset 0 0 0 1px var(--back-line) !important; }
+        :root, [data-back="klassisch"] { --back-sym: '✦'; --back-line: rgba(246,210,122,.7); --back-ink: #f6d27a; --back-glow: #8b5cf6; --back-edge: #120a35;
+            --back-bg: radial-gradient(circle at 50% 50%, rgba(246,210,122,.3), transparent 38%), repeating-conic-gradient(from 0deg at 50% 50%, rgba(246,210,122,.08) 0 10deg, transparent 10deg 20deg), linear-gradient(160deg, #2b1a6b, #120a35); }
+        [data-back="sterne"] { --back-sym: '☾'; --back-line: rgba(200,220,255,.75); --back-ink: #eaf1ff; --back-glow: #6ea8ff; --back-edge: #050a24;
+            --back-bg: radial-gradient(circle at 22% 20%, #fff 0 2%, transparent 3%), radial-gradient(circle at 78% 30%, #cfe0ff 0 1.6%, transparent 2.6%), radial-gradient(circle at 30% 78%, #cfe0ff 0 1.8%, transparent 2.8%), radial-gradient(circle at 74% 82%, #fff 0 2.2%, transparent 3.2%), radial-gradient(circle at 50% 50%, #2f4ea8, #0a1238 70%); }
+        [data-back="tiefsee"] { --back-sym: '❖'; --back-line: rgba(125,240,230,.75); --back-ink: #c9fffa; --back-glow: #14b8a6; --back-edge: #032a33;
+            --back-bg: repeating-radial-gradient(circle at 50% 110%, rgba(140,255,245,.2) 0 3%, transparent 3% 9%), linear-gradient(170deg, #0f8a96, #053847); }
+        [data-back="wald"] { --back-sym: '❧'; --back-line: rgba(200,245,140,.75); --back-ink: #e4ffb0; --back-glow: #4ade80; --back-edge: #06210f;
+            --back-bg: repeating-linear-gradient(45deg, rgba(200,255,140,.1) 0 4%, transparent 4% 12%), repeating-linear-gradient(-45deg, rgba(200,255,140,.1) 0 4%, transparent 4% 12%), radial-gradient(circle at 50% 50%, #2f8a48, #0a3519 75%); }
+        [data-back="drache"] { --back-sym: '✸'; --back-line: rgba(255,190,90,.85); --back-ink: #ffe2a0; --back-glow: #ff5a1f; --back-edge: #2a0505;
+            --back-bg: repeating-conic-gradient(from 8deg at 50% 50%, rgba(255,150,40,.28) 0 8deg, transparent 8deg 24deg), radial-gradient(circle at 50% 50%, #e2491b, #4a0a0a 72%); }
+        [data-back="gold"] { --back-sym: '♛'; --back-line: rgba(90,50,10,.75); --back-ink: #4a2a08; --back-glow: #fff3c4; --back-edge: #f6d27a;
+            --back-bg: linear-gradient(115deg, transparent 35%, rgba(255,255,255,.55) 48%, transparent 60%), repeating-conic-gradient(from 0deg at 50% 50%, rgba(120,70,10,.14) 0 9deg, transparent 9deg 18deg), linear-gradient(160deg, #ffe9a8, #c98a2e); }
+        .back-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; }
+        .back-item { display: flex; flex-direction: column; align-items: center; gap: .4rem; padding: .7rem .3rem; border-radius: 12px; background: rgba(0,0,0,.22); border: 1px solid rgba(255,255,255,.1); color: inherit; font-size: .8rem; line-height: 1.25; text-align: center; }
+        .back-item i { position: relative; width: 48px; height: 72px; border-radius: 7px; font-size: 9px; font-style: normal; }
+        .back-item small { font-size: .7rem; color: var(--text-soft); }
+        .back-item[aria-pressed="true"] { border-color: var(--gold); background: rgba(246,210,122,.12); }
+        .back-item:disabled i { filter: grayscale(.8) brightness(.55); }
+
+        /* ---------- Tagesaufgabe ---------- */
+        .daily { margin-top: 1rem; padding: .75rem .9rem; border-radius: 14px; background: rgba(94,234,212,.07); border: 1px solid rgba(94,234,212,.35); }
+        .daily small { color: var(--teal); font-size: .74rem; } .daily b { display: block; line-height: 1.3; }
+        .daily.done { background: rgba(246,210,122,.1); border-color: rgba(246,210,122,.5); }
+        .daily .badge-bar { margin-top: .5rem; } .daily p { margin: .3rem 0 0; font-size: .76rem; color: var(--text-soft); }
+        .tutorial-btn.fresh { border-color: var(--teal); background: rgba(94,234,212,.14); color: #d5fff8; font-weight: 700; }
+
+        /* ---------- Siegerehrung ---------- */
+        #podium { width: 100%; max-width: 25rem; display: grid; grid-template-columns: 1fr 1.15fr 1fr; align-items: end; gap: .4rem; margin: .4rem 0 1.4rem; }
+        #podium.hidden { display: none; }
+        .pod { display: flex; flex-direction: column; align-items: center; min-width: 0; text-align: center; }
+        .pod-avatar { width: 2.9rem; height: 2.9rem; display: grid; place-items: center; border-radius: 50%; font-weight: 800; font-size: 1.15rem; color: #1b1038; border: 2px solid rgba(255,255,255,.35); animation: badge-pop .6s cubic-bezier(.2,1.5,.4,1) both; animation-delay: calc(var(--t) + .45s); }
+        .pod.p1 .pod-avatar { width: 3.7rem; height: 3.7rem; font-size: 1.5rem; border-color: var(--gold); box-shadow: 0 0 26px rgba(246,210,122,.7); }
+        .pod-crown { font-size: 1.7rem; line-height: 1; animation: badge-pop .7s cubic-bezier(.2,1.5,.4,1) both 1.9s; }
+        .pod-name { max-width: 100%; margin: .3rem 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; font-size: .86rem; }
+        .pod-step { width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 10px 10px 0 0; line-height: 1.2; transform-origin: bottom; animation: pod-rise .6s cubic-bezier(.2,.9,.3,1.1) both; animation-delay: var(--t); }
+        .pod-step b { font-size: 1.5rem; } .pod-step span { font: 700 .82rem Inter, system-ui, sans-serif; }
+        .pod.p1 .pod-step { height: 6.4rem; background: linear-gradient(180deg, #ffe9a8, #c98a2e); color: #3a2106; }
+        .pod.p2 .pod-step { height: 4.7rem; background: linear-gradient(180deg, #eef2fb, #8d98b3); color: #1c2440; }
+        .pod.p3 .pod-step { height: 3.5rem; background: linear-gradient(180deg, #f0b98a, #8f4f24); color: #2b1204; }
+        @keyframes pod-rise { from { transform: scaleY(0); opacity: 0; } }
+        #fx-canvas.front { z-index: 60; }
+
+        /* ---------- Lernrunde ---------- */
+        #coach { position: fixed; inset: 0; z-index: 110; }
+        #coach > div { position: absolute; left: 50%; transform: translateX(-50%); width: min(92vw, 24rem); padding: 1rem 1.1rem; border-radius: 18px; background: #1d1552; border: 1.5px solid var(--teal); box-shadow: 0 18px 50px rgba(0,0,0,.7); }
+        #coach.top > div { top: 5.5rem; } #coach.bottom > div { bottom: 1.2rem; }
+        #coach b.coach-title { display: block; margin-bottom: .3rem; font-size: 1.1rem; color: var(--gold); }
+        #coach p { margin: 0 0 .8rem; line-height: 1.45; color: #ece8ff; }
+        #coach button { width: 100%; min-height: 2.9rem; }
+        .coach-focus { outline: 3px solid var(--teal) !important; outline-offset: 5px; border-radius: 16px; }
 
         /* ---------- Knopf zur nächsten Runde: groß, leuchtend und immer sichtbar ---------- */
         #next-round-btn {
@@ -594,7 +686,7 @@
                 <section><div class="flex items-center justify-between mb-3"><h2 class="font-bold text-xl">Spieler <span id="lobby-count" class="text-sm font-normal lobby-muted">(1/4 Spieler)</span></h2><span id="lobby-badge" class="text-xs rounded-full bg-teal-300/10 text-teal-200 border border-teal-300/30 px-3 py-1">Dein Raum</span></div>
                     <div id="lobby-slots" class="grid sm:grid-cols-2 gap-3"></div>
                 </section>
-                <aside class="lobby-box rounded-2xl p-4 sm:p-5"><h2 class="font-bold text-xl mb-4">Spieloptionen</h2><label class="flex items-center justify-between gap-3 mb-4"><span><span class="block font-bold">Rundenanzahl</span><span class="lobby-muted">Wähle 1, 5, 10 oder 15 Runden</span></span><select id="rounds-count" class="rounded-lg px-3 py-2"><option value="1">1</option><option value="5">5</option><option value="10">10</option><option value="15" selected>15</option></select></label><label class="flex items-center justify-between gap-3 mb-4"><span><span class="block font-bold">Bot-Stärke</span><span class="lobby-muted">Wie gut die Bots spielen</span></span><select id="bot-level" class="rounded-lg px-3 py-2"><option value="leicht">Leicht</option><option value="mittel" selected>Mittel</option><option value="schwer">Schwer</option></select></label><label class="flex items-center justify-between gap-3 mb-5"><span><span class="block font-bold">Schnellmodus</span><span class="lobby-muted">Kürzere Wartezeiten</span></span><input id="fast-mode" type="checkbox" class="toggle"></label><button id="start-btn" onclick="enterArena()" class="app-button w-full rounded-xl py-3 font-bold text-lg disabled:opacity-60 disabled:cursor-not-allowed">Spiel starten →</button><p id="start-hint" class="text-center lobby-muted mt-3">Freie Plätze werden mit Bots besetzt.</p><button type="button" onclick="openRules()" class="ghost-button w-full rounded-xl py-2 mt-4 text-sm">📜 Spielregeln</button><button type="button" onclick="openStats()" class="ghost-button w-full rounded-xl py-2 mt-2 text-sm">🏆 Statistik &amp; Erfolge <span id="stats-summary" class="chip"></span></button></aside>
+                <aside class="lobby-box rounded-2xl p-4 sm:p-5"><h2 class="font-bold text-xl mb-4">Spieloptionen</h2><label class="flex items-center justify-between gap-3 mb-4"><span><span class="block font-bold">Rundenanzahl</span><span class="lobby-muted">Wähle 1, 5, 10 oder 15 Runden</span></span><select id="rounds-count" class="rounded-lg px-3 py-2"><option value="1">1</option><option value="5">5</option><option value="10">10</option><option value="15" selected>15</option></select></label><label class="flex items-center justify-between gap-3 mb-4"><span><span class="block font-bold">Bot-Stärke</span><span class="lobby-muted">Wie gut die Bots spielen</span></span><select id="bot-level" class="rounded-lg px-3 py-2"><option value="leicht">Leicht</option><option value="mittel" selected>Mittel</option><option value="schwer">Schwer</option></select></label><label class="flex items-center justify-between gap-3 mb-5"><span><span class="block font-bold">Schnellmodus</span><span class="lobby-muted">Kürzere Wartezeiten</span></span><input id="fast-mode" type="checkbox" class="toggle"></label><button id="start-btn" onclick="enterArena()" class="app-button w-full rounded-xl py-3 font-bold text-lg disabled:opacity-60 disabled:cursor-not-allowed">Spiel starten →</button><p id="start-hint" class="text-center lobby-muted mt-3">Freie Plätze werden mit Bots besetzt.</p><div id="daily" class="daily"></div><button type="button" id="tutorial-btn" onclick="startTutorial()" class="ghost-button tutorial-btn w-full rounded-xl py-2 mt-4 text-sm">🎓 Lernrunde</button><button type="button" onclick="openRules()" class="ghost-button w-full rounded-xl py-2 mt-2 text-sm">📜 Spielregeln</button><button type="button" onclick="openStats()" class="ghost-button w-full rounded-xl py-2 mt-2 text-sm">🏆 Statistik &amp; Erfolge <span id="stats-summary" class="chip"></span></button></aside>
             </div>
             <div class="ad-container mt-10 rounded-2xl p-3 overflow-hidden" aria-label="Werbung">
                 <div class="text-center text-xs uppercase tracking-[.25em] text-amber-200/60 mb-2">Werbung</div>
@@ -629,6 +721,11 @@
     <!-- Spielfeld -->
     <div class="relative flex-grow w-full min-h-0 flex items-center justify-center overflow-hidden">
         
+        <div id="table-info">
+            <div id="bid-sum" class="glass-panel hidden" aria-live="polite"></div>
+            <button id="last-trick-btn" class="ghost-button hidden" onclick="openLastTrick()">↩ Letzter Stich</button>
+        </div>
+
         <!-- Trumpf Anzeige -->
         <div id="trump-area" class="absolute top-3 right-3 sm:right-8 flex flex-col items-center glass-panel p-2 sm:p-3 rounded-2xl z-10">
             <div class="trump-label mb-2">TRUMPF</div>
@@ -683,6 +780,7 @@
             <h2 class="text-2xl sm:text-3xl font-bold mb-3 modal-title">Wie viele Stiche holst du?</h2>
             <p class="text-sm mb-6" style="color:var(--text-soft)">Analysiere deine Hand und den Trumpf.</p>
             <div id="bid-trump" class="bid-trump"></div>
+            <p id="bid-others" class="bid-others"></p>
             <div id="bid-buttons" class="flex flex-wrap justify-center gap-3">
                 <!-- Buttons werden dynamisch generiert -->
             </div>
@@ -719,6 +817,19 @@
         </div>
     </div>
 
+    <!-- Letzter Stich -->
+    <div id="last-trick-modal" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center hidden p-4" onclick="this.classList.add('hidden')">
+        <div class="glass-panel p-5 rounded-2xl w-full max-w-md text-center">
+            <h2 class="text-xl font-bold mb-1 modal-title">Letzter Stich</h2>
+            <p id="last-trick-text" class="text-sm mb-4" style="color:var(--text-soft)"></p>
+            <div id="last-trick-cards" class="last-trick-cards"></div>
+            <button class="ghost-button rounded-xl px-8 py-2 mt-5">Schließen</button>
+        </div>
+    </div>
+
+    <!-- Lernrunde -->
+    <div id="coach" class="hidden" role="dialog" aria-live="polite"><div><b class="coach-title"></b><p></p><button class="app-button rounded-xl font-bold">Weiter</button></div></div>
+
     <!-- Statistik & Erfolge -->
     <div id="stats-modal" class="modal-backdrop fixed inset-0 z-[120] flex items-center justify-center hidden p-4" onclick="if (event.target === this) closeStats()">
         <div class="glass-panel p-5 sm:p-8 rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
@@ -726,6 +837,8 @@
             <div id="stats-grid" class="stats-grid"></div>
             <div class="flex items-center justify-between mt-6 mb-2"><h3 class="font-bold text-lg" style="color:var(--gold)">Erfolge</h3><span id="badge-count" class="chip"></span></div>
             <ul id="badge-list" class="badge-list"></ul>
+            <h3 class="font-bold text-lg mt-6 mb-2" style="color:var(--gold)">Kartenrückseite</h3>
+            <div id="back-list" class="back-list"></div>
             <p class="lobby-muted text-center mt-4">Wird nur auf diesem Gerät gespeichert.</p>
             <div class="text-center mt-4"><button onclick="closeStats()" class="app-button rounded-xl px-8 py-3 font-bold">Schließen</button></div>
             <div class="text-center mt-3"><button onclick="resetStats()" class="lobby-muted underline underline-offset-2 p-2">Statistik löschen</button></div>
@@ -743,7 +856,8 @@
     <!-- Scoreboard Modal -->
     <div id="scoreboard-modal" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center hidden">
         <div class="glass-panel p-6 sm:p-8 rounded-2xl flex flex-col items-center w-11/12 max-w-2xl max-h-[90vh] overflow-y-auto">
-            <h2 class="text-3xl font-bold mb-6 modal-title">Punktestand</h2>
+            <h2 class="text-3xl font-bold mb-6 modal-title" id="score-title">Punktestand</h2>
+            <div id="podium" class="hidden"></div>
             <div id="new-badges" class="new-badges hidden" aria-live="polite"></div>
             <table class="score-table w-full text-left border-collapse">
                 <thead>
@@ -882,7 +996,7 @@
             const reset = () => {
                 if (!current) return;
                 ['--tx', '--ty', '--gl'].forEach(v => current.style.removeProperty(v));
-                if (current.closest('#player-hand') && !current.dataset.dealing) current.classList.remove('live');
+                if (current.closest('#player-hand') && !current.dataset.dealing && !current.closest('.picked')) current.classList.remove('live');
                 current = null;
             };
             const tilt = e => {
@@ -1034,7 +1148,7 @@
 
         // ---------- Statistik & Erfolge (nur auf diesem Gerät gespeichert) ----------
         const STATS_KEY = 'mw-stats';
-        const emptyStats = () => ({ games: 0, wins: 0, rounds: 0, hits: 0, streak: 0, bestStreak: 0, bestScore: null, hardWins: 0, badges: {}, last: '' });
+        const emptyStats = () => ({ games: 0, wins: 0, rounds: 0, hits: 0, streak: 0, bestStreak: 0, bestScore: null, hardWins: 0, badges: {}, last: '', daily: null, dailyDone: 0 });
         const BADGES = [
             { id: 'treffer', icon: '🎯', name: 'Volltreffer', text: 'Sag deine Stiche genau voraus', goal: 1, val: s => s.hits },
             { id: 'serie3', icon: '✨', name: 'Hellseher', text: '3 richtige Tipps in Folge', goal: 3, val: s => s.bestStreak },
@@ -1049,6 +1163,41 @@
             { id: 'perfekt', icon: '🌟', name: 'Makellos', text: 'Alle Tipps richtig in einem Spiel ab 5 Runden' },
             { id: 'aufholen', icon: '🚀', name: 'Aufholjagd', text: 'Zur Halbzeit Letzter und trotzdem gewonnen, ab 5 Runden' }
         ];
+        // Tagesaufgabe: für alle am selben Tag gleich
+        const DAILY = [
+            { id: 'hits', text: 'Triff 5 Tipps', goal: 5, step: (v, r) => v + (r.hit ? 1 : 0) },
+            { id: 'tricks', text: 'Hole 10 Stiche', goal: 10, step: (v, r) => v + r.tricks },
+            { id: 'streak', text: 'Triff 3 Tipps in Folge', goal: 3, step: (v, r) => r.hit ? v + 1 : 0 },
+            { id: 'rounds', text: 'Spiele 10 Runden', goal: 10, step: v => v + 1 },
+            { id: 'zero', text: 'Sag 2-mal 0 Stiche an und schaffe es', goal: 2, step: (v, r) => v + (r.hit && r.bid === 0 ? 1 : 0) },
+            { id: 'win', text: 'Gewinne ein Spiel ab 5 Runden', goal: 1, step: (v, r) => v + (r.won && r.long ? 1 : 0) }
+        ];
+        function dailyState(s) {
+            const d = new Date(), day = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+            const task = DAILY[Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5) % DAILY.length];
+            if (s.daily?.day !== day) s.daily = { day, val: 0, done: false };
+            return { task, state: s.daily };
+        }
+        const BACKS = [
+            { id: 'klassisch', name: 'Klassisch', need: '', ok: () => true },
+            { id: 'sterne', name: 'Sternennacht', need: '3 Erfolge', ok: (s, n) => n >= 3 },
+            { id: 'tiefsee', name: 'Tiefsee', need: '5 Erfolge', ok: (s, n) => n >= 5 },
+            { id: 'wald', name: 'Zauberwald', need: '3 Tagesaufgaben', ok: s => s.dailyDone >= 3 },
+            { id: 'drache', name: 'Drachenglut', need: 'Erfolg „Drachenbezwinger“', ok: s => !!s.badges.schwer },
+            { id: 'gold', name: 'Goldmeister', need: '9 Erfolge', ok: (s, n) => n >= 9 }
+        ];
+        const badgeCount = s => BADGES.filter(b => s.badges[b.id]).length;
+        const openBacks = s => BACKS.filter(b => b.ok(s, badgeCount(s)));
+        function currentBack(s = loadStats()) {
+            let id = 'klassisch';
+            try { id = localStorage.getItem('mw-back') || id; } catch (e) {}
+            return openBacks(s).some(b => b.id === id) ? id : 'klassisch';
+        }
+        function chooseBack(id) {
+            try { localStorage.setItem('mw-back', id); } catch (e) {}
+            renderStats();
+        }
+
         function loadStats() {
             try {
                 const s = JSON.parse(localStorage.getItem(STATS_KEY));
@@ -1062,8 +1211,10 @@
         function recordRound(d) {
             const seat = net.mySeat, r = d.rows[seat], s = loadStats();
             const key = `${net.code}-${d.round}-${d.rows.map(x => x.score).join('/')}`;
-            if (!r || s.last === key) return [];
+            if (!r || gameState.tutorial || s.last === key) return [];
             s.last = key;
+            const backsBefore = openBacks(s).length;
+            let wonGame = false;
             const earned = new Set();
             s.rounds++;
             if (r.bid === r.tricks) {
@@ -1077,6 +1228,7 @@
                 s.bestScore = s.bestScore === null ? r.score : Math.max(s.bestScore, r.score);
                 const won = r.score === Math.max(...d.rows.map(x => x.score));
                 const h = gameState.history, long = d.maxRounds >= 5;
+                wonGame = won;
                 if (won) {
                     s.wins++;
                     if (long && d.level === 'schwer' && d.bots === 3) s.hardWins++;
@@ -1087,12 +1239,19 @@
             }
             const fresh = BADGES.filter(b => !s.badges[b.id] && (earned.has(b.id) || (b.val && b.val(s) >= b.goal)));
             fresh.forEach(b => { s.badges[b.id] = 1; });
+            const { task, state } = dailyState(s), news = [...fresh];
+            if (!state.done) {
+                state.val = Math.min(task.goal, task.step(state.val, { hit: r.bid === r.tricks, bid: r.bid, tricks: r.tricks, won: wonGame, long: d.maxRounds >= 5 }));
+                if (state.val >= task.goal) { state.done = true; s.dailyDone++; news.push({ icon: '📅', label: 'Tagesaufgabe', name: 'Geschafft!' }); }
+            }
+            const backs = openBacks(s);
+            if (backs.length > backsBefore) news.push({ icon: '🎴', label: 'Freigespielt', name: 'Neue Kartenrückseite' });
             saveStats(s);
-            return fresh;
+            return news;
         }
         function showNewBadges(list) {
             const box = document.getElementById('new-badges');
-            box.innerHTML = list.map(b => `<div class="badge-new"><span class="badge-icon">${b.icon}</span><span><small>Neuer Erfolg</small><b>${b.name}</b></span></div>`).join('');
+            box.innerHTML = list.map(b => `<div class="badge-new"><span class="badge-icon">${b.icon}</span><span><small>${b.label || 'Neuer Erfolg'}</small><b>${b.name}</b></span></div>`).join('');
             box.classList.toggle('hidden', !list.length);
         }
         const percent = (a, b) => b ? `${Math.round(a / b * 100)} %` : '–';
@@ -1104,6 +1263,15 @@
                 [s.games, 'Spiele'], [s.wins, 'Siege'], [percent(s.wins, s.games), 'Siegquote'],
                 [percent(s.hits, s.rounds), 'Tipps richtig'], [s.bestStreak, 'Beste Serie'], [s.bestScore ?? '–', 'Bestes Ergebnis']
             ].map(([v, l]) => `<div class="stat-tile"><b>${v}</b><span>${l}</span></div>`).join('');
+            const back = currentBack(s), open = openBacks(s);
+            document.body.dataset.back = back;
+            document.getElementById('back-list').innerHTML = BACKS.map(b => {
+                const ok = open.includes(b);
+                return `<button type="button" class="back-item" aria-pressed="${b.id === back}" ${ok ? '' : 'disabled'} onclick="chooseBack('${b.id}')"><i class="card-back" data-back="${b.id}"></i><b>${b.name}</b><small>${b.id === back ? 'Ausgewählt' : ok ? 'Auswählen' : '🔒 ' + b.need}</small></button>`;
+            }).join('');
+            const { task, state } = dailyState(s), daily = document.getElementById('daily');
+            daily.className = 'daily' + (state.done ? ' done' : '');
+            daily.innerHTML = `<small>📅 Aufgabe des Tages</small><b>${state.done ? '✓ ' : ''}${task.text}</b><div class="badge-bar"><i style="width:${state.val / task.goal * 100}%"></i></div><p>${state.done ? 'Geschafft! Morgen gibt es eine neue.' : `${state.val} von ${task.goal}`} · ${s.dailyDone} insgesamt geschafft</p>`;
             document.getElementById('badge-count').textContent = `${got} von ${BADGES.length}`;
             document.getElementById('badge-list').innerHTML = BADGES.map(b => {
                 const done = !!s.badges[b.id], v = b.val ? Math.max(0, Math.min(b.goal, b.val(s))) : 0;
@@ -1457,6 +1625,10 @@
             if (d.trump.card || d.phase === 'bidding' || d.phase === 'playing') applyEvent('trump', d.trump);
             d.bids.forEach((b, i) => { if (b >= 0) applyEvent('bid', { seat: i, bid: b }); });
             d.tricks.forEach((t, i) => { gameState.players[i].tricks = t; document.getElementById(`tricks-${pos(i)}`).innerText = t; });
+            // Karten, die in früheren Stichen dieser Runde schon weg sind
+            const gone = d.tricks.reduce((a, t) => a + t, 0) - ((d.trick || []).length === 4 ? 1 : 0);
+            gameState.left = gameState.left.map(n => Math.max(0, n - Math.max(0, gone)));
+            renderMiniHands();
             gameState.quietFx = true; // nach einem Neuverbinden keine alten Effekte abspielen
             (d.trick || []).forEach(t => applyEvent('play', { seat: t.playerIndex, card: t.card }));
             gameState.quietFx = false;
@@ -1556,6 +1728,7 @@
                     gameState.phase = 'init'; gameState.currentTrick = []; gameState.leadSuit = null; updateLeadSuit();
                     gameState.trumpCard = null; gameState.trumpSuit = null;
                     gameState.seen = []; gameState.voids = [{}, {}, {}, {}];
+                    gameState.left = [d.round, d.round, d.round, d.round]; gameState.lastTrick = null;
                     document.getElementById('scoreboard-modal').classList.add('hidden');
                     document.getElementById('ui-round').innerText = `${d.round}/${d.maxRounds}`;
                     document.getElementById('trick-zone').innerHTML = '';
@@ -1568,6 +1741,7 @@
                     });
                     sortHand(me().hand);
                     renderPlayerHand(false, true);
+                    renderTableInfo(); renderMiniHands();
                     sfx('deal');
                     document.getElementById('trump-card-container').innerHTML = '';
                     document.getElementById('no-trump-text').classList.add('hidden');
@@ -1577,6 +1751,7 @@
                 }
                 case 'trump': {
                     gameState.trumpCard = d.card; gameState.trumpSuit = d.suit;
+                    markTrumps();
                     const t = document.getElementById('trump-card-container');
                     t.innerHTML = '';
                     document.getElementById('trump-select-modal').classList.add('hidden');
@@ -1606,6 +1781,7 @@
                 case 'bid':
                     gameState.players[d.seat].bid = d.bid;
                     document.getElementById(`bid-${pos(d.seat)}`).innerText = d.bid;
+                    renderTableInfo();
                     break;
                 case 'clearTrick':
                     gameState.currentTrick = []; gameState.leadSuit = null; updateLeadSuit();
@@ -1614,6 +1790,8 @@
                 case 'play': {
                     const p = gameState.players[d.seat];
                     p.hand = p.hand.filter(c => c.id !== d.card.id);
+                    if (gameState.left) gameState.left[d.seat] = Math.max(0, gameState.left[d.seat] - 1);
+                    renderMiniHands();
                     if (d.seat === net.mySeat) renderPlayerHand();
                     playCardToTable(d.card, pos(d.seat), p.name);
                     sfx('card');
@@ -1629,6 +1807,8 @@
                 }
                 case 'trickWin': {
                     gameState.players[d.seat].tricks = d.tricks;
+                    gameState.lastTrick = { plays: [...gameState.currentTrick], winner: d.seat };
+                    renderTableInfo();
                     document.getElementById(`tricks-${pos(d.seat)}`).innerText = d.tricks;
                     setStatus(d.seat === net.mySeat ? 'Du gewinnst den Stich!' : `${d.name} gewinnt den Stich!`);
                     sfx(d.seat === net.mySeat ? 'win' : 'trick');
@@ -1657,6 +1837,77 @@
                 case 'roundEnd': renderRoundEnd(d); break;
                 case 'react': showReaction(d.seat, d.emoji); break;
             }
+        }
+
+        const cardName = c => c.value === 'W' ? 'Zauberer' : c.value === 'N' ? 'Narr' : `${SUIT_NAMES[c.suit]} ${c.value}`;
+        // Warum hat diese Karte den Stich gewonnen?
+        function winReason(plays, winner) {
+            const c = plays.find(t => t.playerIndex === winner)?.card;
+            if (!c) return '';
+            if (c.value === 'W') return 'Der erste Zauberer gewinnt immer.';
+            if (c.value === 'N') return 'Alle haben Narren gespielt, dann gewinnt der erste.';
+            if (gameState.trumpSuit && c.suit === gameState.trumpSuit) return `${cardName(c)} ist der höchste Trumpf.`;
+            return `${cardName(c)} ist die höchste Karte der angespielten Farbe.`;
+        }
+        function openLastTrick() {
+            const t = gameState.lastTrick;
+            if (!t) return;
+            document.getElementById('last-trick-text').textContent = `${t.winner === net.mySeat ? 'Du hast' : gameState.players[t.winner].name + ' hat'} gewonnen. ${winReason(t.plays, t.winner)}`;
+            const box = document.getElementById('last-trick-cards');
+            box.innerHTML = '';
+            t.plays.forEach(x => {
+                const col = document.createElement('div'), name = document.createElement('span');
+                col.className = x.playerIndex === t.winner ? 'won' : '';
+                name.textContent = x.playerIndex === net.mySeat ? 'Du' : gameState.players[x.playerIndex].name;
+                col.append(createCardElement(x.card), name);
+                box.append(col);
+            });
+            document.getElementById('last-trick-modal').classList.remove('hidden');
+        }
+        // Angesagte Stiche zusammengezählt, dazu der Knopf für den letzten Stich
+        function renderTableInfo() {
+            const bids = gameState.players.map(p => p.bid).filter(b => b >= 0), sum = bids.reduce((a, b) => a + b, 0), diff = sum - gameState.round;
+            const box = document.getElementById('bid-sum');
+            box.classList.toggle('hidden', !bids.length);
+            box.classList.toggle('over', bids.length === 4 && diff > 0);
+            box.classList.toggle('under', bids.length === 4 && diff < 0);
+            box.innerHTML = `Angesagt <b>${sum} von ${gameState.round}</b>` + (bids.length < 4 ? '' : `<em>${diff > 0 ? `${diff} zu viel` : diff < 0 ? `${-diff} übrig` : 'geht genau auf'}</em>`);
+            document.getElementById('last-trick-btn').classList.toggle('hidden', !gameState.lastTrick);
+        }
+        // Verdeckte Karten der Gegner als kleiner Fächer
+        function renderMiniHands() {
+            gameState.players.forEach((p, i) => {
+                const at = pos(i), seat = document.getElementById(`player-${at}`);
+                if (!at || !seat) return;
+                let box = seat.querySelector('.mini-hand');
+                if (!box) { box = document.createElement('div'); box.className = 'mini-hand'; seat.append(box); }
+                const n = gameState.left?.[i] || 0;
+                box.innerHTML = Array.from({ length: n }, (_, k) => {
+                    const m = n > 1 ? k / (n - 1) - .5 : 0;
+                    return `<i class="card-back" style="transform:translateY(${(m * m * -12).toFixed(1)}px) rotate(${(m * -24).toFixed(1)}deg)"></i>`;
+                }).join('');
+            });
+        }
+
+        // Podest mit den drei Besten und Konfetti
+        function startCeremony() {
+            const list = gameState.players.map((p, i) => ({ p, i })).sort((a, b) => b.p.score - a.p.score);
+            const rank = x => 1 + list.filter(y => y.p.score > x.p.score).length;
+            document.getElementById('score-title').textContent = 'Siegerehrung';
+            const box = document.getElementById('podium');
+            box.innerHTML = [[1, .5], [0, 1.1], [2, 0]].map(([k, t]) => {
+                const x = list[k], place = rank(x);
+                return `<div class="pod p${place}" style="--t:${t}s">${place === 1 ? '<div class="pod-crown">👑</div>' : ''}<div class="pod-avatar" style="background:${SEAT_COLORS[x.i]}">${esc((x.p.name[0] || '?').toUpperCase())}</div><div class="pod-name">${esc(x.p.name)}</div><div class="pod-step"><b>${place}.</b><span>${x.p.score}</span></div></div>`;
+            }).join('');
+            box.classList.remove('hidden');
+            document.getElementById('scoreboard-modal').firstElementChild.scrollTop = 0;
+            if (reduceMotion || document.hidden) return;
+            document.getElementById('fx-canvas').classList.add('front');
+            [1500, 2300, 3200].forEach((ms, n) => setTimeout(() => {
+                [-1, 1].forEach(side => fxAdd(45, () => { const a = side < 0 ? rand(-1.35, -.55) : rand(-2.6, -1.8), v = rand(420, 900); return { type: 'paper', solid: true, x: side < 0 ? 0 : innerWidth, y: innerHeight * .62, vx: Math.cos(a) * v * Math.min(1, innerWidth / 700), vy: Math.sin(a) * v, g: 620, drag: .985, size: rand(3, 6), rot: rand(0, 6), vr: rand(-9, 9), phase: rand(0, 6), color: pick(['#f6d27a', '#a855f7', '#5eead4', '#f472b6', '#fff3c4', '#60a5fa']), life: rand(1.6, 2.8) }; }));
+                fxRun();
+                if (!n) sfx('win');
+            }, ms));
         }
 
         function renderRoundEnd(d) {
@@ -1695,7 +1946,10 @@
                 net.endPhase = true;
                 nextBtn.disabled = true;
                 nextBtn.innerText = 'Einen Moment…';
-                runEndAdBreak(() => startEndCountdown(nextBtn));
+                startCeremony();
+                // Erst die Siegerehrung, dann die eine Werbung; in der Lernrunde gibt es keine
+                if (gameState.tutorial) startEndCountdown(nextBtn, 60);
+                else setTimeout(() => runEndAdBreak(() => startEndCountdown(nextBtn)), reduceMotion ? 2500 : 5500);
             } else if (net.isHost) {
                 nextBtn.disabled = false;
                 nextBtn.innerText = 'Nächste Runde starten →';
@@ -1721,7 +1975,7 @@
         // ---------- Spielstart ----------
         function enterArena() {
             if (!net.isHost) return;
-            const name = requireName();
+            const name = gameState.tutorial ? getPlayerName() || 'Du' : requireName();
             if (!name) return;
             const seats = computeLobby().seats;
             let b = 0;
@@ -1830,11 +2084,55 @@
             if (btn) { btn.innerText = 'Link kopiert ✓'; setTimeout(() => btn.innerText = '🔗 Einladungslink', 1400); }
         }
 
+        // ---------- Lernrunde: 3 geführte Runden gegen leichte Bots ----------
+        function startTutorial() {
+            if (!net.isHost || net.guests.size) { alert('Die Lernrunde geht nur allein. Verlasse dafür zuerst den gemeinsamen Raum.'); return; }
+            gameState.tutorial = { seen: new Set() };
+            try { localStorage.setItem('mw-tutorial', '1'); } catch (e) {}
+            enterArena();
+        }
+        // Zeigt eine Erklärung und wartet auf „Weiter“. Außerhalb der Lernrunde passiert nichts.
+        function coach(key, title, text, target, button = 'Weiter') {
+            if (!gameState.tutorial || gameState.tutorial.seen.has(key)) return Promise.resolve();
+            gameState.tutorial.seen.add(key);
+            const box = document.getElementById('coach'), el = target && document.querySelector(target), rect = el?.getBoundingClientRect();
+            box.className = rect && rect.top + rect.height / 2 > innerHeight / 2 ? 'top' : 'bottom';
+            box.querySelector('.coach-title').textContent = title;
+            box.querySelector('p').textContent = text;
+            const btn = box.querySelector('button');
+            btn.textContent = button;
+            el?.classList.add('coach-focus');
+            return new Promise(done => { btn.onclick = () => { box.className = 'hidden'; el?.classList.remove('coach-focus'); done(); }; });
+        }
+        function coachTrump() {
+            const c = gameState.trumpCard, s = SUIT_NAMES[gameState.trumpSuit];
+            const text = !gameState.trumpSuit ? 'Hier liegt ein Narr. Darum gibt es in dieser Runde keinen Trumpf.'
+                : `${c.value === 'W' ? 'Hier liegt ein Zauberer, darum durfte der Geber die Farbe wählen.' : 'Diese Karte bestimmt den Trumpf.'} ${s} ist jetzt die stärkste Farbe und schlägt alle anderen. Deine Trümpfe haben einen goldenen Stern.`;
+            return coach('trump', 'Der Trumpf', text, '#trump-area');
+        }
+        function coachBid() {
+            const n = Math.min(gameState.round, Math.round(expectedTricks(me().hand))), idea = `Mein Vorschlag für deine Karten: ${n}.`;
+            if (gameState.round === 1) return coach('bid1', 'Dein Tipp', `Sag voraus, wie viele Stiche du holst. Genau richtig gibt 20 Punkte plus 10 je Stich. Daneben kostet 10 Punkte je Stich Unterschied. ${idea}`, '#player-hand');
+            return coach('bid' + gameState.round, 'Wieder tippen', `Zauberer gewinnen fast immer, hohe Trümpfe oft, Narren nie. ${idea}`, '#player-hand');
+        }
+        function coachPlay() {
+            const lead = gameState.leadSuit, valid = getValidCards(me().hand), how = tapTwice ? 'Tippe eine Karte an, um sie anzuheben. Tippe noch einmal, um sie zu spielen.' : 'Klicke auf eine Karte, um sie zu spielen.';
+            if (valid.length < me().hand.length) return coach('follow', 'Farbe bedienen', `${SUIT_NAMES[lead]} wurde angespielt. Du hast ${SUIT_NAMES[lead]}, also musst du es auch spielen. Verbotene Karten sind dunkel. Zauberer und Narren darfst du immer spielen.`, '#player-hand');
+            return coach('play', 'Karte spielen', `${gameState.currentTrick.length ? 'Du bist dran.' : 'Du fängst an und darfst jede Karte spielen.'} ${how}`, '#player-hand');
+        }
+        function coachRoundEnd() {
+            const p = me(), hit = p.bid === p.tricks;
+            if (gameState.round === 1) return coach('score', hit ? 'Genau getroffen!' : 'Knapp daneben', `Du hast ${p.bid} getippt und ${p.tricks} geholt. Das macht ${p.roundScore} Punkte. Jede Runde bekommt ihr eine Karte mehr.`, null);
+            if (gameState.round >= gameState.maxRounds) return coach('end', 'Du kannst jetzt spielen!', 'Das war die Lernrunde. Starte in der Lobby ein richtiges Spiel. Mit leichten Bots klappt der Einstieg am besten.', null, 'Verstanden');
+            return Promise.resolve();
+        }
+
         // ================= Spielablauf (nur beim Host) =================
         async function startGame() {
             gameState.round = 1;
             const selectedRounds = Number.parseInt(document.getElementById('rounds-count')?.value || '15', 10);
             gameState.maxRounds = Number.isFinite(selectedRounds) ? Math.min(15, Math.max(1, selectedRounds)) : 15;
+            if (gameState.tutorial) gameState.maxRounds = 3;
             gameState.players.forEach(p => p.score = 0);
             gameState.dealerIndex = 3; // Spieler 0 beginnt in Runde 1
             await startRound();
@@ -1849,6 +2147,7 @@
             }
             emit('round', { round: gameState.round, maxRounds: gameState.maxRounds, dealer: gameState.dealerIndex, hands, scores: gameState.players.map(p => p.score) });
             await delay(400);
+            await coach('hand', 'Willkommen!', 'Das ist deine Karte. In Runde 1 bekommt jeder eine, in Runde 2 zwei und so weiter. Die Karten der anderen siehst du nur verdeckt.', '#player-hand');
 
             const trumpCard = gameState.deck.length > 0 ? gameState.deck.pop() : null;
             if (!trumpCard) {
@@ -1869,6 +2168,7 @@
             } else {
                 emit('trump', { card: trumpCard, suit: trumpCard.suit });
             }
+            if (gameState.tutorial) { await delay(900); await coachTrump(); }
             await runBiddingPhase();
         }
 
@@ -1903,6 +2203,7 @@
                 const w = determineTrickWinner(gameState.currentTrick);
                 emit('trickWin', { seat: w, tricks: gameState.players[w].tricks + 1, name: gameState.players[w].name, wait: 900 * speed() });
                 await delay(900);
+                await coach('trick', w === net.mySeat ? 'Dein Stich!' : `${gameState.players[w].name} gewinnt den Stich`, `${winReason(gameState.currentTrick, w)} Der Gewinner fängt den nächsten Stich an.`, null);
                 await delay(700);
                 first = w;
             }
@@ -1915,6 +2216,7 @@
                 return { bid: p.bid, tricks: p.tricks, roundScore, score: p.score + roundScore };
             });
             emit('roundEnd', { round: gameState.round, maxRounds: gameState.maxRounds, rows, level: botLevel(), bots: gameState.players.filter(p => p.kind === 'bot').length });
+            coachRoundEnd();
             rows.forEach((r, i) => {
                 if (gameState.players[i].kind !== 'bot' || Math.random() > .3) return;
                 const emoji = r.roundScore > 0 ? (r.tricks >= 3 ? '🔥' : '👏') : r.roundScore <= -20 ? '😮' : '😅';
@@ -1991,6 +2293,7 @@
             schwer: { label: 'Schwer', mistake: 0, noise: 1.3, smart: true, slip: .2 } // slip: spielt manchmal nur nach Gefühl, damit man ihn schlagen kann
         };
         function botLevel() {
+            if (gameState.tutorial) return 'leicht';
             const v = document.getElementById('bot-level')?.value;
             return BOT_LEVELS[v] ? v : 'mittel';
         }
@@ -2165,8 +2468,9 @@
         }
 
         // Eingabe des Spielers an diesem Gerät (Host oder Gast)
-        function localDecide(kind) {
+        async function localDecide(kind) {
             sfx('turn');
+            if (kind === 'bid') await coachBid();
             if (kind === 'bid') return getHumanBid(me().hand);
             if (kind === 'trump') {
                 document.getElementById('trump-select-modal').classList.remove('hidden');
@@ -2176,7 +2480,9 @@
                 });
             }
             renderPlayerHand(true);
-            return new Promise(res => gameState.humanPlayResolver = res);
+            const choice = new Promise(res => gameState.humanPlayResolver = res);
+            await coachPlay();
+            return choice;
         }
 
         // Wird vom UI aufgerufen
@@ -2193,6 +2499,8 @@
             const note = !card ? 'Letzte Runde: alle Karten sind verteilt' : card.value === 'N' ? 'Ein Narr wurde aufgedeckt' : card.value === 'W' ? 'Vom Geber gewählt' : '';
             box.innerHTML = `<div class="bid-trump-text"><small>Trumpf</small><b>${suit ? `<span class="bid-trump-icon" style="color:${SUIT_HEX[suit]}">${svgIcon(SUIT_ICONS[suit])}</span>${SUIT_NAMES[suit]}` : 'Kein Trumpf'}</b>${note ? `<small>${note}</small>` : ''}</div>`;
             box.style.setProperty('--trump', suit ? SUIT_HEX[suit] : 'rgba(255,255,255,.25)');
+            const said = gameState.players.filter(p => p.bid >= 0), sum = said.reduce((a, p) => a + p.bid, 0);
+            document.getElementById('bid-others').innerHTML = said.length ? `Schon angesagt: ${said.map(p => `${esc(p.name)} <b>${p.bid}</b>`).join(', ')}<br>Zusammen <b>${sum}</b> von <b>${gameState.round}</b>` : 'Du sagst als Erster an.';
             if (card) {
                 const el = createCardElement(card);
                 el.classList.add('live');
@@ -2468,6 +2776,33 @@
 
         // --- UI Hilfsfunktionen ---
 
+        const tapTwice = window.matchMedia('(hover: none)').matches;
+        function dropCard(box) {
+            box.classList.remove('picked');
+            box.style.transform = `rotate(${box.dataset.angle}deg)`; box.style.translate = '';
+            box.querySelector('.card3d').classList.remove('live');
+        }
+        // Hebt die Karte an, stellt sie fast gerade und hält sie im Bild
+        function liftCard(box) {
+            const card = box.querySelector('.card3d');
+            box.classList.add('picked'); card.classList.add('live');
+            box.style.transition = card.style.transition = 'none';
+            box.style.transform = `rotate(${box.dataset.angle * .45}deg)`;
+            const b = card.getBoundingClientRect(), shift = b.left < 14 ? 14 - b.left : b.right > innerWidth - 14 ? innerWidth - 14 - b.right : 0;
+            box.style.translate = `${shift.toFixed(0)}px 0`;
+            void box.offsetWidth;
+            box.style.transition = card.style.transition = '';
+        }
+        // Trumpfkarten in der eigenen Hand hervorheben
+        function markTrumps() {
+            document.querySelectorAll('#player-hand .has-art').forEach(el => {
+                const on = !!gameState.trumpSuit && el.dataset.suit === gameState.trumpSuit && el.dataset.value !== 'W' && el.dataset.value !== 'N';
+                el.classList.toggle('is-trump', on);
+                el.querySelector('.trump-star')?.remove();
+                if (on) el.insertAdjacentHTML('beforeend', '<span class="trump-star" title="Trumpf">★</span>');
+            });
+        }
+
         function renderPlayerHand(isInteractive = false, dealAnim = false) {
             const handArea = document.getElementById('player-hand');
             handArea.innerHTML = '';
@@ -2487,6 +2822,7 @@
 
                 const angle = total > 1 ? (index / (total - 1) - 0.5) * maxAngle : 0;
                 container.style.transform = `rotate(${angle}deg)`;
+                container.dataset.angle = angle;
                 container.style.zIndex = index;
 
                 if (isInteractive) {
@@ -2494,6 +2830,12 @@
                         cardEl.classList.add('playable');
                         cardEl.addEventListener('click', () => {
                             if (!gameState.humanPlayResolver) return;
+                            // Am Handy hebt der erste Tipp die Karte an, erst der zweite spielt sie
+                            if (tapTwice && !container.classList.contains('picked')) {
+                                handArea.querySelectorAll('.picked').forEach(dropCard);
+                                liftCard(container);
+                                return;
+                            }
                             const resolver = gameState.humanPlayResolver;
                             gameState.humanPlayResolver = null;
                             handArea.querySelectorAll('.card-inner').forEach(el => {
@@ -2518,6 +2860,7 @@
                         .finished.then(() => { delete card3d.dataset.dealing; card3d.classList.remove('live'); }, () => {});
                 }
             });
+            markTrumps();
         }
 
         window.showScoreboard = function() {
@@ -2600,6 +2943,8 @@
                 publishLobby();
             });
             renderStats();
+            try { document.getElementById('tutorial-btn').classList.toggle('fresh', !localStorage.getItem('mw-tutorial') && !loadStats().rounds); } catch (e) {}
+            if (document.querySelector('.tutorial-btn.fresh')) document.getElementById('tutorial-btn').textContent = '🎓 Neu hier? Lernrunde starten';
             document.getElementById('join-room-code').addEventListener('keydown', e => { if (e.key === 'Enter') joinRoom(); });
             // Die App startet in der Lobby mit einem eigenen Raum.
             startHosting();
