@@ -364,6 +364,7 @@
                 #0b0824;
         }
         #starfield { opacity: .55; }
+        #fx-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 40; pointer-events: none; }
         .lobby-backdrop { background: radial-gradient(ellipse at 50% 0%, rgba(90,64,200,.35), rgba(6,4,20,.82) 75%); }
 
         .card-inner[data-suit="blue"]   { --art: url("assets/3d/suit-blue-bg.webp"); --fig: url("assets/3d/suit-blue-fig.webp"); }
@@ -538,6 +539,7 @@
 </head>
 <body class="flex flex-col text-amber-100">
     <canvas id="starfield" aria-hidden="true"></canvas>
+    <canvas id="fx-canvas" aria-hidden="true"></canvas>
 
     <!-- App Navigation -->
     <header class="app-shell app-nav flex items-center justify-between px-4 sm:px-8 py-3">
@@ -959,6 +961,18 @@
             src.connect(f).connect(g).connect(ac.destination);
             src.start(t);
         }
+        // Tiefes Grollen für den Zauberer-Blitz
+        function rumble(start, vol, dur) {
+            const ac = audio(); if (!ac) return;
+            const t = ac.currentTime + start, len = Math.floor(ac.sampleRate * dur);
+            const buf = ac.createBuffer(1, len, ac.sampleRate), data = buf.getChannelData(0);
+            let v = 0;
+            for (let i = 0; i < len; i++) { v = v * .98 + (Math.random() * 2 - 1) * .12; data[i] = v * (1 - i / len) ** 2; }
+            const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+            src.buffer = buf; f.type = 'lowpass'; f.frequency.value = 420; g.gain.value = vol;
+            src.connect(f).connect(g).connect(ac.destination);
+            src.start(t);
+        }
         function sfx(name) {
             if (!soundOn || document.hidden) return;
             if (name === 'card') swish(0, .3, .12);
@@ -967,6 +981,8 @@
             else if (name === 'win') [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .08, .32, 'triangle', .08));
             else if (name === 'trick') tone(330, 0, .22, 'triangle', .06);
             else if (name === 'end') [392, 494, 587].forEach((f, i) => tone(f, i * .05, 1, 'sine', .05));
+            else if (name === 'thunder') { swish(0, .5, .09); rumble(.03, .5, .9); }
+            else if (name === 'jester') [784, 1175, 988].forEach((f, i) => tone(f, i * .07, .14, 'triangle', .06));
             else if (name === 'pop') tone(880, 0, .1, 'sine', .06);
         }
         function updateSoundBtn() {
@@ -1407,7 +1423,9 @@
             if (d.trump.card || d.phase === 'bidding' || d.phase === 'playing') applyEvent('trump', d.trump);
             d.bids.forEach((b, i) => { if (b >= 0) applyEvent('bid', { seat: i, bid: b }); });
             d.tricks.forEach((t, i) => { gameState.players[i].tricks = t; document.getElementById(`tricks-${pos(i)}`).innerText = t; });
+            gameState.quietFx = true; // nach einem Neuverbinden keine alten Effekte abspielen
             (d.trick || []).forEach(t => applyEvent('play', { seat: t.playerIndex, card: t.card }));
+            gameState.quietFx = false;
             gameState.phase = d.phase;
             setStatus('Du bist wieder im Spiel!');
         }
@@ -1584,6 +1602,7 @@
                     const winEntry = gameState.currentTrick.findIndex(t => t.playerIndex === d.seat);
                     if (tableCards[winEntry]) {
                         tableCards[winEntry].classList.add('winner');
+                        winEffect(pos(d.seat));
                         if (!reduceMotion) tableCards[winEntry].querySelector('.card3d').animate([
                             { transform: 'rotateX(24deg) rotateY(0deg)' },
                             { transform: 'translateY(-26px) scale(1.25) rotateX(0deg) rotateY(200deg)', offset: .5 },
@@ -2172,6 +2191,163 @@
         // Abstand der gespielten Karten vom Tischzentrum (px), je Bildschirmposition
         const SEAT_OFFSETS = { 0: { x: 0, y: 70 }, 1: { x: -95, y: 0 }, 2: { x: 0, y: -70 }, 3: { x: 95, y: 0 } };
 
+        // ---------- Karteneffekte ----------
+        // Eine einzige Zeichenfläche über dem Tisch; sie läuft nur, solange etwas zu sehen ist.
+        const fx = { parts: [], bolts: [], running: false, last: 0, quality: 1, sprites: {} };
+        const FX_COLORS = { red: ['#ffd76a', '#ff8a2b', '#ff4a1f'], blue: ['#dff8ff', '#6fd8ff', '#3b8cff'], green: ['#d8ff8a', '#7be36a', '#2fae5a'], yellow: ['#fff3c4', '#ffd45e', '#f0a02c'] };
+        const rand = (a, b) => a + Math.random() * (b - a);
+        const pick = list => list[Math.floor(Math.random() * list.length)];
+        function fxGlow(color) {
+            if (fx.sprites[color]) return fx.sprites[color];
+            const c = document.createElement('canvas'); c.width = c.height = 64;
+            const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+            r.addColorStop(0, '#fff'); r.addColorStop(.22, color); r.addColorStop(1, color + '00');
+            g.fillStyle = r; g.fillRect(0, 0, 64, 64);
+            return fx.sprites[color] = c;
+        }
+        function fxAdd(n, make) {
+            n = Math.round(n * fx.quality);
+            for (let i = 0; i < n && fx.parts.length < 260; i++) fx.parts.push({ age: 0, wait: 0, g: 0, drag: 1, rot: 0, vr: 0, ...make(i, n) });
+        }
+        function fxResize() {
+            const cv = document.getElementById('fx-canvas'), dpr = Math.min(devicePixelRatio || 1, 2);
+            const w = Math.round(innerWidth * dpr), h = Math.round(innerHeight * dpr);
+            if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+            return { cv, dpr };
+        }
+        function fxRun() {
+            if (fx.running) return;
+            const { cv, dpr } = fxResize(), ctx = cv.getContext('2d');
+            fx.running = true; fx.last = performance.now();
+            const frame = now => {
+                const real = (now - fx.last) / 1000, dt = Math.min(.05, Math.max(0, real));
+                fx.last = now;
+                if (real > .045 && real < .5) fx.quality = Math.max(.35, fx.quality - .03); // langsames Gerät: weniger Teilchen
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                ctx.clearRect(0, 0, innerWidth, innerHeight);
+                fx.parts = fx.parts.filter(p => p.age < p.life);
+                fx.bolts = fx.bolts.filter(b => b.age < b.life);
+                for (const p of fx.parts) fxPart(ctx, p, dt);
+                for (const b of fx.bolts) fxBolt(ctx, b, dt);
+                ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+                if (fx.parts.length || fx.bolts.length) requestAnimationFrame(frame);
+                else { ctx.clearRect(0, 0, innerWidth, innerHeight); fx.running = false; }
+            };
+            requestAnimationFrame(frame);
+        }
+        function fxPart(ctx, p, dt) {
+            if (p.wait > 0) { p.wait -= dt; return; }
+            p.age += dt;
+            const k = Math.min(1, p.age / p.life), fade = 1 - k * k, drag = Math.pow(p.drag, dt * 60);
+            p.vx *= drag; p.vy = p.vy * drag + p.g * dt;
+            if (p.sway) p.vx += Math.sin(p.age * 6 + p.phase) * p.sway * dt;
+            p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
+            ctx.globalAlpha = fade * (p.alpha ?? 1);
+            ctx.globalCompositeOperation = p.solid ? 'source-over' : 'lighter';
+            if (p.type === 'glow') {
+                const s = p.size * (p.grow ? 1 + k * p.grow : 1 - k * .6);
+                ctx.drawImage(fxGlow(p.color), p.x - s, p.y - s, s * 2, s * 2);
+            } else if (p.type === 'ring') {
+                ctx.strokeStyle = p.color; ctx.lineWidth = p.width * (1 - k) + .5;
+                ctx.beginPath(); ctx.ellipse(p.x, p.y, p.size * (.3 + k * p.grow), p.size * (.3 + k * p.grow) * (p.flat || 1), 0, 0, 6.283); ctx.stroke();
+            } else if (p.type === 'drop') { // längs zur Flugrichtung gestreckt
+                const a = Math.atan2(p.vy, p.vx), len = p.size * (1 + Math.min(2.2, Math.hypot(p.vx, p.vy) / 130));
+                ctx.fillStyle = p.color; ctx.beginPath(); ctx.ellipse(p.x, p.y, len, p.size * .75, a, 0, 6.283); ctx.fill();
+            } else if (p.type === 'ray') {
+                const len = p.size * (.5 + k), c = Math.cos(p.rot), s = Math.sin(p.rot);
+                ctx.strokeStyle = p.color; ctx.lineWidth = p.width * (1 - k); ctx.lineCap = 'round';
+                ctx.beginPath(); ctx.moveTo(p.x + c * len * .55, p.y + s * len * .55); ctx.lineTo(p.x + c * len, p.y + s * len); ctx.stroke();
+            } else { // Blatt und Konfetti
+                ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.scale(1, Math.cos(p.age * 7 + (p.phase || 0)) * .7 + .3);
+                ctx.fillStyle = p.color; ctx.beginPath();
+                if (p.type === 'leaf') { ctx.moveTo(-p.size, 0); ctx.quadraticCurveTo(0, -p.size * .8, p.size, 0); ctx.quadraticCurveTo(0, p.size * .8, -p.size, 0); }
+                else ctx.rect(-p.size, -p.size * .55, p.size * 2, p.size * 1.1);
+                ctx.fill(); ctx.restore();
+            }
+        }
+        function fxPath(x1, y1, x2, y2, rough) {
+            let pts = [[x1, y1], [x2, y2]];
+            for (let d = rough; d > 2; d /= 2) pts = pts.flatMap((p, i) => i ? [[(pts[i - 1][0] + p[0]) / 2 + rand(-d, d), (pts[i - 1][1] + p[1]) / 2 + rand(-d, d) * .4], p] : [p]);
+            return pts;
+        }
+        function fxLightning(x, y) {
+            const top = Math.max(0, y - Math.min(420, innerHeight * .45)), main = fxPath(x + rand(-70, 70), top, x, y, 46), paths = [{ pts: main, w: 1 }];
+            for (let i = 0; i < 4; i++) {
+                const [bx, by] = main[Math.floor(rand(.2, .85) * main.length)], dir = Math.random() < .5 ? -1 : 1;
+                paths.push({ pts: fxPath(bx, by, bx + dir * rand(35, 95), by + rand(30, 90), 18), w: .45 });
+            }
+            fx.bolts.push({ paths, age: 0, life: .55 });
+        }
+        function fxBolt(ctx, b, dt) {
+            b.age += dt;
+            const k = b.age / b.life, a = Math.max(0, 1 - k) ** 1.4;
+            ctx.globalCompositeOperation = 'lighter'; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+            for (const p of b.paths) for (const [w, color, o] of [[16, '#7a4dff', .22], [7, '#b79bff', .5], [2.6, '#fffbe8', 1]]) {
+                ctx.globalAlpha = a * o; ctx.strokeStyle = color; ctx.lineWidth = w * p.w;
+                ctx.beginPath(); p.pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke();
+            }
+        }
+        // Teilchen starten rund um die Karte (halbe Breite hw, halbe Höhe hh)
+        function fxEdge(x, y, hw, hh) {
+            const a = rand(0, 6.283), c = Math.cos(a), s = Math.sin(a), m = Math.min(hw / Math.abs(c || .001), hh / Math.abs(s || .001));
+            return { x: x + c * m, y: y + s * m, c, s };
+        }
+        const FX_CARDS = {
+            W(x, y, hw, hh) {
+                fxLightning(x, y - hh * .5);
+                fxAdd(1, () => ({ type: 'glow', x, y, vx: 0, vy: 0, size: hh * 2.1, color: '#9b7bff', life: .5, grow: .5, alpha: .75 }));
+                fxAdd(2, i => ({ type: 'ring', x, y: y + hh * .3, vx: 0, vy: 0, size: hw * 1.3, grow: 1.9, flat: .5, width: 4, color: i ? '#f6d27a' : '#a78bfa', life: .7, wait: i * .1 }));
+                fxAdd(46, () => { const e = fxEdge(x, y, hw, hh), v = rand(60, 250); return { type: 'glow', x: e.x, y: e.y, vx: e.c * v, vy: e.s * v - 40, g: 170, drag: .96, size: rand(3, 8), color: pick(['#f6d27a', '#b79bff', '#fff3c4']), life: rand(.5, 1.2) }; });
+            },
+            N(x, y, hw, hh) {
+                fxAdd(38, () => { const a = rand(-2.7, -.45), v = rand(130, 300); return { type: 'paper', solid: true, x: x + rand(-hw, hw) * .6, y: y - hh * .3, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 330, drag: .965, size: rand(2.5, 4.5), rot: rand(0, 6), vr: rand(-9, 9), phase: rand(0, 6), color: pick(['#a855f7', '#f2e6c9', '#f6d27a', '#5eead4', '#f472b6']), life: rand(.9, 1.6) }; });
+            },
+            red(x, y, hw, hh, n) {
+                fxAdd(1, () => ({ type: 'glow', x, y, vx: 0, vy: 0, size: hh * 1.6, color: '#ff6a1f', life: .55, grow: .25, alpha: .5 }));
+                fxAdd(n * 1.3, () => { const e = fxEdge(x, y, hw, hh); return { type: 'glow', x: e.x, y: e.y, vx: e.c * rand(10, 70), vy: rand(-150, -35), g: -40, drag: .97, sway: 260, phase: rand(0, 6), size: rand(2.5, 7.5), color: pick(FX_COLORS.red), life: rand(.5, 1.3), wait: rand(0, .15) }; });
+            },
+            blue(x, y, hw, hh, n) {
+                fxAdd(2, i => ({ type: 'ring', x, y: y + hh * .2, vx: 0, vy: 0, size: hw * 1.25, grow: 1.4, flat: .6, width: 3, color: '#7fdcff', life: .75, wait: i * .13 }));
+                fxAdd(n, () => { const a = rand(-2.95, -.2), v = rand(90, 240); return { type: 'drop', solid: true, alpha: .9, x: x + Math.cos(a) * hw, y: y + Math.sin(a) * hh * .8, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 520, drag: .985, size: rand(1.4, 3.6), color: pick(FX_COLORS.blue), life: rand(.5, .95) }; });
+            },
+            green(x, y, hw, hh, n) {
+                fxAdd(n * .55, () => { const e = fxEdge(x, y, hw, hh); return { type: 'leaf', solid: true, x: e.x, y: e.y, vx: e.c * rand(50, 130), vy: e.s * rand(40, 100) - 45, g: 65, drag: .965, sway: 220, phase: rand(0, 6), size: rand(4, 7.5), rot: rand(0, 6), vr: rand(-4, 4), color: pick(FX_COLORS.green), life: rand(.9, 1.7) }; });
+                fxAdd(n * .5, () => { const e = fxEdge(x, y, hw, hh); return { type: 'glow', x: e.x, y: e.y, vx: rand(-25, 25), vy: rand(-45, -5), sway: 160, phase: rand(0, 6), size: rand(3, 6), color: '#c6ff6b', life: rand(.8, 1.6) }; });
+            },
+            yellow(x, y, hw, hh, n) {
+                fxAdd(1, () => ({ type: 'glow', x, y, vx: 0, vy: 0, size: hh * 1.7, color: '#ffc94d', life: .6, grow: .3, alpha: .5 }));
+                fxAdd(14, (i, m) => ({ type: 'ray', x, y, vx: 0, vy: 0, rot: i / m * 6.283, vr: .5, size: hh * (i % 2 ? 1.55 : 1.9), width: 3, color: '#ffe08a', life: .7, alpha: .8 }));
+                fxAdd(n * .7, () => { const e = fxEdge(x, y, hw, hh), v = rand(25, 110); return { type: 'glow', x: e.x, y: e.y, vx: e.c * v, vy: e.s * v, drag: .96, size: rand(2, 5.5), color: pick(FX_COLORS.yellow), life: rand(.6, 1.2) }; });
+            }
+        };
+        const fxOff = () => reduceMotion || document.hidden || gameState.quietFx;
+        // Mitte der Karte auf dem Bildschirm, unabhängig von der laufenden Fluganimation
+        function fxTarget(screenPos) {
+            const box = document.getElementById('trick-zone').getBoundingClientRect(), card = document.querySelector('#trick-zone .card3d');
+            const k = window.innerWidth < 640 ? .55 : window.innerWidth < 1024 ? .8 : 1, off = SEAT_OFFSETS[screenPos];
+            return [box.left + box.width / 2 + off.x * k, box.top + box.height / 2 + off.y * k, (card?.offsetWidth || 70) / 2, (card?.offsetHeight || 105) / 2];
+        }
+        function cardEffect(card, screenPos) {
+            if (fxOff()) return;
+            setTimeout(() => {
+                if (fxOff() || !document.querySelector('#trick-zone .table-card')) return;
+                const special = card.value === 'W' || card.value === 'N';
+                // Je höher die Karte, desto kräftiger
+                FX_CARDS[special ? card.value : card.suit](...fxTarget(screenPos), special ? 0 : 10 + parseInt(card.value, 10) * 2.4);
+                fxRun();
+                if (card.value === 'W') { sfx('thunder'); shakeTable(); } else if (card.value === 'N') sfx('jester');
+            }, 380);
+        }
+        function shakeTable() {
+            document.getElementById('table-area').animate([0, -5, 4, -3, 2, 0].map((x, i) => ({ transform: `translate(${x}px, ${i % 2 ? 2 : 0}px)` })), { duration: 340, easing: 'ease-out' });
+        }
+        function winEffect(screenPos) {
+            if (fxOff()) return;
+            const [x, y, hw, hh] = fxTarget(screenPos);
+            fxAdd(30, () => { const e = fxEdge(x, y, hw * 1.1, hh * 1.1), v = rand(40, 170); return { type: 'glow', x: e.x, y: e.y, vx: e.c * v, vy: e.s * v - 30, g: 60, drag: .96, size: rand(2.5, 6), color: pick(['#f6d27a', '#fff3c4', '#ffb84d']), life: rand(.5, 1.1), wait: .35 }; });
+            fxRun();
+        }
+
         function playCardToTable(card, screenPos, playerName) {
             const zone = document.getElementById('trick-zone');
             const container = document.createElement('div');
@@ -2188,6 +2364,7 @@
             container.style.transform = finalT;
             container.style.zIndex = 10 + zone.children.length;
             zone.appendChild(container);
+            cardEffect(card, screenPos);
 
             if (!reduceMotion) {
                 container.animate([
