@@ -413,6 +413,18 @@
         .trump-choice { background-size: cover !important; background-position: center !important; }
         .trump-choice svg { filter: drop-shadow(0 2px 4px rgba(0,0,0,.8)); }
 
+        /* ---------- Knopf zur nächsten Runde: groß, leuchtend und immer sichtbar ---------- */
+        #next-round-btn {
+            position: sticky; bottom: 0; z-index: 5; flex-shrink: 0;
+            width: 100%; max-width: 26rem; min-height: 3.75rem; padding: .9rem 1.25rem; font-size: 1.3rem; line-height: 1.2;
+        }
+        #next-round-btn:not(:disabled) { border: 2px solid #fff3c4; animation: next-glow 1.8s ease-in-out infinite; }
+        #next-round-btn:disabled { opacity: 1; filter: saturate(.35) brightness(.7); cursor: default; }
+        @keyframes next-glow {
+            0%, 100% { box-shadow: 0 0 0 10px rgba(16,11,48,.85), 0 0 14px 10px rgba(246,210,122,.3); transform: scale(1); }
+            50% { box-shadow: 0 0 0 10px rgba(16,11,48,.85), 0 0 34px 14px rgba(246,210,122,.75); transform: scale(1.025); }
+        }
+
         /* ---------- Trumpf im Tipp-Fenster ---------- */
         .bid-trump {
             --card-w: 64px; --card-h: 96px; --card-r: 8px; --card-fs: 11px;
@@ -749,7 +761,7 @@
                 <h3 class="text-sm font-bold mb-2 tracking-widest uppercase" style="color:var(--gold)">Verlauf</h3>
                 <div class="overflow-x-auto"><table class="history-table" id="score-history"></table></div>
             </div>
-            <button id="next-round-btn" class="app-button mt-8 font-bold py-3 px-8 rounded-xl text-lg">
+            <button id="next-round-btn" class="app-button mt-6 font-bold rounded-xl">
                 Nächste Runde
             </button>
             <button id="close-score-btn" class="mt-4 text-sm text-indigo-200/60 hover:text-white" onclick="document.getElementById('scoreboard-modal').classList.add('hidden')">
@@ -1686,7 +1698,7 @@
                 runEndAdBreak(() => startEndCountdown(nextBtn));
             } else if (net.isHost) {
                 nextBtn.disabled = false;
-                nextBtn.innerText = 'Nächste Runde starten';
+                nextBtn.innerText = 'Nächste Runde starten →';
             } else {
                 nextBtn.disabled = true;
                 nextBtn.innerText = 'Warte auf den Host…';
