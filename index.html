@@ -413,6 +413,27 @@
         .trump-choice { background-size: cover !important; background-position: center !important; }
         .trump-choice svg { filter: drop-shadow(0 2px 4px rgba(0,0,0,.8)); }
 
+        /* ---------- Trumpf im Tipp-Fenster ---------- */
+        .bid-trump {
+            --card-w: 64px; --card-h: 96px; --card-r: 8px; --card-fs: 11px;
+            display: flex; align-items: center; justify-content: center; gap: 1.1rem; margin-bottom: 1.4rem; padding: .8rem 1.4rem;
+            border-radius: 16px; background: rgba(0,0,0,.28); border: 1.5px solid var(--trump); perspective: 420px;
+        }
+        .bid-trump-text { text-align: left; }
+        .bid-trump-text b { display: flex; align-items: center; gap: .4rem; font-size: 1.4rem; line-height: 1.3; }
+        .bid-trump-text small { display: block; max-width: 11rem; font-size: .78rem; line-height: 1.3; color: var(--text-soft); }
+        .bid-trump-icon { width: 1.5rem; height: 1.5rem; }
+        .bid-trump-icon svg { width: 100%; height: 100%; }
+        /* Niedrige Bildschirme: Fenster flacher, damit die Handkarten sichtbar bleiben */
+        @media (max-height: 740px) {
+            #bid-modal > .glass-panel { padding: .9rem 1rem 1rem; }
+            #bid-modal .modal-title { font-size: 1.25rem; margin-bottom: .6rem; }
+            #bid-modal .modal-title + p { display: none; }
+            .bid-trump { --card-w: 44px; --card-h: 66px; --card-r: 6px; --card-fs: 8px; margin-bottom: .8rem; padding: .45rem 1.1rem; }
+            .bid-trump-text b { font-size: 1.2rem; }
+            #bid-buttons { gap: .5rem; }
+        }
+
         /* ---------- Statistik & Erfolge ---------- */
         .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
         .stat-tile { text-align: center; padding: .7rem .3rem; border-radius: 12px; background: rgba(0,0,0,.28); border: 1px solid rgba(255,255,255,.1); }
@@ -649,6 +670,7 @@
         <div class="glass-panel p-6 sm:p-8 rounded-2xl flex flex-col items-center max-w-md text-center">
             <h2 class="text-2xl sm:text-3xl font-bold mb-3 modal-title">Wie viele Stiche holst du?</h2>
             <p class="text-sm mb-6" style="color:var(--text-soft)">Analysiere deine Hand und den Trumpf.</p>
+            <div id="bid-trump" class="bid-trump"></div>
             <div id="bid-buttons" class="flex flex-wrap justify-center gap-3">
                 <!-- Buttons werden dynamisch generiert -->
             </div>
@@ -2153,11 +2175,25 @@
             }
         }
 
+        // Trumpfkarte und Trumpffarbe im Tipp-Fenster
+        function renderBidTrump() {
+            const box = document.getElementById('bid-trump'), { trumpCard: card, trumpSuit: suit } = gameState;
+            const note = !card ? 'Letzte Runde: alle Karten sind verteilt' : card.value === 'N' ? 'Ein Narr wurde aufgedeckt' : card.value === 'W' ? 'Vom Geber gewählt' : '';
+            box.innerHTML = `<div class="bid-trump-text"><small>Trumpf</small><b>${suit ? `<span class="bid-trump-icon" style="color:${SUIT_HEX[suit]}">${svgIcon(SUIT_ICONS[suit])}</span>${SUIT_NAMES[suit]}` : 'Kein Trumpf'}</b>${note ? `<small>${note}</small>` : ''}</div>`;
+            box.style.setProperty('--trump', suit ? SUIT_HEX[suit] : 'rgba(255,255,255,.25)');
+            if (card) {
+                const el = createCardElement(card);
+                el.classList.add('live');
+                box.prepend(el);
+            }
+        }
+
         function getHumanBid(hand) {
             return new Promise(resolve => {
                 const modal = document.getElementById('bid-modal');
                 const btnContainer = document.getElementById('bid-buttons');
                 btnContainer.innerHTML = '';
+                renderBidTrump();
                 for (let i = 0; i <= gameState.round; i++) {
                     const btn = document.createElement('button');
                     btn.className = 'bid-btn';
