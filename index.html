@@ -660,6 +660,92 @@
         .reaction-bubble { position: absolute; left: 50%; top: -0.4rem; font-size: 2rem; pointer-events: none; z-index: 60; filter: drop-shadow(0 4px 8px rgba(0,0,0,.5)); }
         .turn-timer { color: #fda4af; }
         @media (max-width: 639px) { #reaction-bar { right: auto; left: .4rem; bottom: 10.6rem; display: grid; grid-template-columns: repeat(2, 1fr); gap: .15rem; border-radius: 1rem; } #reaction-bar button { width: 1.9rem; height: 1.9rem; font-size: .95rem; } }
+        /* ---------- Zaubertisch ---------- */
+        #table-area { width: 100% !important; height: 100% !important; --table: min(50vw, 60vh, 600px); }
+        .table-emblem, .table-label { display: none !important; }
+        .mage-table { position: absolute; left: 50%; top: 50%; width: var(--table); aspect-ratio: 1; margin: calc(var(--table) / -2) 0 0 calc(var(--table) / -2); transform: perspective(1100px) rotateX(38deg); transform-style: preserve-3d; pointer-events: none; }
+        .mage-table > * { position: absolute; inset: 0; border-radius: 50%; }
+        .mt-glow { inset: -16% !important; transform: translateZ(-30px); background: radial-gradient(circle, transparent 52%, var(--table-glow, #8b5cf6) 60%, transparent 71%); opacity: .4; transition: background .6s; }
+        .mt-side { background: linear-gradient(90deg, #1a0e08, #5b3820 30%, #7a4c2a 50%, #5b3820 70%, #1a0e08); transform: translateZ(calc(var(--i) * -5px)); }
+        .mt-top { background: conic-gradient(from 20deg, #6d4425, #a87443, #5b3820, #96643a, #4d2e19, #a87443, #6d4425); box-shadow: inset 0 0 0 2px #f6d27a, inset 0 0 18px rgba(0,0,0,.6); }
+        .mt-felt { inset: 5.5% !important; background: radial-gradient(circle at 50% 42%, #34298a 0%, #231a66 45%, #150f43 80%, #0c0829 100%); box-shadow: 0 0 0 2px #f6d27a, inset 0 0 50px rgba(0,0,0,.75), inset 0 0 90px -20px var(--table-glow, #8b5cf6); transition: box-shadow .6s; }
+        .mt-runes { inset: 8% !important; color: #f6d27a; opacity: .55; animation: spin-plain 150s linear infinite; }
+        .mt-runes svg { width: 100%; height: 100%; display: block; }
+        .mt-runes .rune-suit { opacity: .95; }
+
+        /* ---------- Figuren ---------- */
+        .avatar { overflow: hidden; } .avatar svg { width: 100%; height: 100%; display: block; }
+        .seat .avatar { width: 42px; height: 42px; border: 1.5px solid rgba(246,210,122,.55); }
+        .pod-avatar { overflow: hidden; } .pod-avatar svg { width: 100%; height: 100%; }
+        #face-btn { width: 3.5rem; height: 3.5rem; border-radius: 1rem; border: 2px solid var(--gold); overflow: visible; position: relative; padding: 0; }
+        #face-btn svg { border-radius: .85rem; }
+        #face-btn::after { content: '✎'; position: absolute; right: -.45rem; bottom: -.45rem; width: 1.4rem; height: 1.4rem; display: grid; place-items: center; border-radius: 50%; font-size: .8rem; color: #2a1606; background: var(--gold); }
+        #face-list { display: grid; grid-template-columns: repeat(4, 1fr); gap: .6rem; margin-top: .9rem; }
+        #face-list.hidden { display: none; }
+        #face-list .avatar { width: 100%; height: auto; aspect-ratio: 1; padding: 0; border: 2px solid transparent; }
+        #face-list .avatar[aria-pressed="true"] { border-color: var(--gold); box-shadow: 0 0 16px rgba(246,210,122,.5); }
+
+        /* ---------- Handkarten ---------- */
+        #hand-wrap { height: var(--hand-h, 11.5rem); }
+        #player-hand { bottom: 0 !important; max-width: none; height: 100%; }
+        .hand-card-container { left: 50%; bottom: 0; margin-left: calc(var(--card-w) / -2); transform-origin: 50% 100%; }
+        #player-hand .picked .card3d { --ly: -52px; --s: 1.3; }
+
+        /* ---------- Lobby ---------- */
+        .lobby-options { display: grid; gap: .1rem; margin: .9rem 0; }
+        .lobby-options label { display: flex; align-items: center; justify-content: space-between; min-height: 3rem; font-weight: 700; }
+        .lobby-options select { min-width: 7rem; }
+        #lobby-slots { grid-template-columns: 1fr 1fr; gap: .6rem; }
+        #lobby-slots .player-slot { padding: .65rem; min-width: 0; }
+        #lobby-slots .player-slot > div:last-child { min-width: 0; }
+        .room-row { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
+        .room-row .room-code { font-size: 1.25rem; letter-spacing: .12em; white-space: nowrap; }
+        .join-row { display: flex; gap: .5rem; } .join-row input { flex: 1; } body .room-join .join-row button { width: auto; margin: 0; padding: 0 1rem; }
+        #invite-btn, .invited #start-btn, .invited #start-hint, .invited .lobby-options, .invited #tutorial-btn { display: none; }
+        .invited #invite-btn { display: block; margin-top: .9rem; }
+
+        @media (max-width: 640px) {
+            #table-area { --table: min(80vw, 40vh); }
+            #player-hand { --card-w: 84px; --card-h: 126px; --card-r: 10px; --card-fs: 14px; }
+            #player-1, #player-3 { width: 5.1rem; padding: .4rem .3rem !important; text-align: center; }
+            #player-1 .seat-row, #player-3 .seat-row { flex-direction: column; gap: .25rem; }
+            #player-1 .seat-row > div:last-child, #player-3 .seat-row > div:last-child { width: 100%; min-width: 0; }
+            .seat .seat-name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 6.2rem; }
+            #player-1 .seat-stats, #player-3 .seat-stats { align-items: center; }
+            .seat .avatar { width: 34px; height: 34px; }
+            .mini-hand i { margin-left: -12px; }
+            .play-tag.p1, .play-tag.p3 { display: none; }
+            #reaction-bar { bottom: calc(var(--hand-h, 11.5rem) + .4rem) !important; }
+        }
+        @media (max-width: 640px) and (max-height: 720px) { #player-hand { --card-w: 70px; --card-h: 105px; --card-r: 9px; --card-fs: 12px; } #table-area { --table: min(74vw, 40vh); } }
+
+        @media (min-width: 641px) and (max-width: 999px) and (min-height: 501px) { #reaction-bar { bottom: calc(var(--hand-h, 11.5rem) + .4rem); } }
+
+        /* ---------- Handy im Querformat ---------- */
+        @media (max-height: 500px) and (min-width: 520px) {
+            .app-nav { padding: .25rem .8rem; } .app-nav .nav-subtitle, .app-nav .app-brand, .app-nav #net-status { display: none; }
+            .brand-logo { width: 2.1rem; height: 2.1rem; }
+            #status-bar { position: absolute; top: .3rem; left: 3.8rem; right: 13rem; width: auto; padding: 0; z-index: 50; }
+            #status-bar > div { padding: .25rem .9rem; } #status-message { min-width: 0; font-size: .9rem; } #ui-round { font-size: 1rem; line-height: 1.4; }
+            #table-area { --table: min(44vw, 74vh); top: 14px; }
+            #trick-zone { --card-w: 54px; --card-h: 81px; --card-r: 7px; --card-fs: 9px; }
+            #player-hand { --card-w: 68px; --card-h: 102px; --card-r: 8px; --card-fs: 11.5px; }
+            #player-hand .picked .card3d { --ly: -34px; --s: 1.25; }
+            .seat { min-width: 0; padding: .3rem .5rem !important; } .seat .avatar { width: 32px; height: 32px; } .seat .seat-name { font-size: .78rem; }
+            .chip { font-size: .62rem; padding: .05rem .35rem; }
+            #player-2 { top: .3rem; } #player-1, #player-3 { top: calc(50% + 34px); }
+            #player-1 { left: .6rem; } #player-3 { right: .6rem; }
+            #player-2 .mini-hand { left: calc(100% + 8px); right: auto; top: 6px; }
+            #player-0 { position: fixed; top: auto; bottom: .5rem; left: .5rem; transform: none !important; } #player-0 .seat-stats { flex-direction: column; gap: .15rem; } #player-0 .seat-name { display: block; max-width: 4.2rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+            #table-info { left: .6rem; top: .4rem; flex-direction: row; } #bid-sum, #last-trick-btn { font-size: .7rem; padding: .3rem .55rem; }
+            #trump-area { --card-w: 38px; --card-h: 57px; --card-r: 5px; --card-fs: 7px; top: .3rem; right: .6rem; flex-direction: row; gap: .5rem; padding: .35rem .5rem; }
+            #trump-area .trump-label { display: none; } #trump-area .lead-suit { margin: 0; width: 3.6rem; flex-wrap: wrap; white-space: normal; font-size: .66rem; }
+            #reaction-bar { right: .5rem; bottom: .5rem; display: grid; grid-template-columns: 1fr 1fr; gap: .1rem; border-radius: 1rem; } #reaction-bar.hidden { display: none; } #reaction-bar button { width: 1.9rem; height: 1.9rem; font-size: 1rem; }
+            #bid-modal { padding-top: .4rem; } #bid-modal > .glass-panel { max-width: 40rem; padding: .6rem 1rem; }
+            #bid-modal .modal-title { display: none; } .bid-trump { margin-bottom: .5rem; padding: .3rem 1rem; } .bid-btn { width: 2.6rem; height: 2.6rem; font-size: 1.1rem; }
+            #coach.top > div, #coach.bottom > div { width: min(92vw, 34rem); } #coach.top > div { top: .5rem; }
+        }
+
     </style>
 </head>
 <body class="flex flex-col text-amber-100">
@@ -678,15 +764,38 @@
     <!-- Multiplayer Lobby -->
     <div id="lobby-screen" class="fixed inset-0 z-[100] lobby-backdrop flex items-start justify-center p-4 overflow-y-auto">
         <div class="lobby-card w-full max-w-4xl rounded-3xl p-5 sm:p-8 my-auto">
-            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-7">
-                <div><p class="text-xs uppercase tracking-[.3em] text-amber-300/70 mb-2">Spielraum</p><h1 class="text-3xl sm:text-5xl font-bold text-amber-300">Bereit für die nächste Runde?</h1><p class="lobby-sub mt-3">Teile deinen Raumcode oder Einladungslink mit Freunden.</p></div>
-                <div class="lobby-box rounded-2xl px-4 py-3 text-center sm:min-w-[250px]"><label for="player-name" class="block text-xs lobby-muted">Dein Name</label><input id="player-name" maxlength="20" placeholder="Name eingeben" autocomplete="nickname" type="text" class="w-full mt-1 rounded-lg px-3 py-2 text-center"><div class="lobby-muted mt-3">Dein Raumcode</div><div class="room-code text-xl font-bold text-amber-300">WIZ-····</div><div class="lobby-actions"><button id="copy-link-btn" type="button" onclick="copyInviteLink()" class="lobby-action primary-invite">🔗 Einladungslink</button><button id="copy-code-btn" type="button" onclick="copyRoomCode()" class="lobby-action">📋 Code kopieren</button></div><div class="room-join"><label for="join-room-code" class="lobby-muted">Einem Raum beitreten</label><input id="join-room-code" maxlength="8" placeholder="Code, z. B. WIZ-ABCD" autocomplete="off" autocapitalize="characters"><button type="button" onclick="joinRoom()">Mit Raum verbinden →</button><div id="join-msg" class="text-xs mt-2 hidden" role="status"></div></div></div>
-            </div>
-            <div class="grid lg:grid-cols-[1.25fr_.75fr] gap-5">
-                <section><div class="flex items-center justify-between mb-3"><h2 class="font-bold text-xl">Spieler <span id="lobby-count" class="text-sm font-normal lobby-muted">(1/4 Spieler)</span></h2><span id="lobby-badge" class="text-xs rounded-full bg-teal-300/10 text-teal-200 border border-teal-300/30 px-3 py-1">Dein Raum</span></div>
-                    <div id="lobby-slots" class="grid sm:grid-cols-2 gap-3"></div>
+            <h1 class="text-2xl sm:text-4xl font-bold text-amber-300 mb-4 sm:mb-6">Bereit für die nächste Runde?</h1>
+            <div class="grid lg:grid-cols-2 gap-4 sm:gap-5 items-start">
+                <section class="lobby-box rounded-2xl p-4 sm:p-5">
+                    <div class="flex items-end gap-4">
+                        <button type="button" id="face-btn" class="avatar" onclick="toggleFaces()" aria-label="Figur wählen" aria-expanded="false" aria-controls="face-list"></button>
+                        <div class="flex-1 min-w-0"><label for="player-name" class="block lobby-muted">Dein Name</label><input id="player-name" maxlength="20" placeholder="Name eingeben" autocomplete="nickname" type="text" class="w-full mt-1 rounded-lg px-3 py-2"></div>
+                    </div>
+                    <div id="face-list" class="hidden"></div>
+                    <div id="join-msg" class="text-sm mt-3 hidden" role="status"></div>
+                    <button type="button" id="invite-btn" onclick="joinRoom()" class="app-button w-full rounded-xl py-3 font-bold text-lg">Mitspielen →</button>
+                    <div class="lobby-options">
+                        <label>Runden<select id="rounds-count" class="rounded-lg px-3 py-2"><option value="1">1</option><option value="5">5</option><option value="10">10</option><option value="15" selected>15</option></select></label>
+                        <label>Bot-Stärke<select id="bot-level" class="rounded-lg px-3 py-2"><option value="leicht">Leicht</option><option value="mittel" selected>Mittel</option><option value="schwer">Schwer</option></select></label>
+                        <label>Schnellmodus<input id="fast-mode" type="checkbox" class="toggle"></label>
+                    </div>
+                    <button id="start-btn" onclick="enterArena()" class="app-button w-full rounded-xl py-3 font-bold text-lg disabled:opacity-60 disabled:cursor-not-allowed">Spiel starten →</button>
+                    <p id="start-hint" class="text-center lobby-muted mt-2">Freie Plätze werden mit Bots besetzt.</p>
+                    <button type="button" id="tutorial-btn" onclick="startTutorial()" class="ghost-button tutorial-btn w-full rounded-xl py-2 mt-3 text-sm">🎓 Lernrunde</button>
                 </section>
-                <aside class="lobby-box rounded-2xl p-4 sm:p-5"><h2 class="font-bold text-xl mb-4">Spieloptionen</h2><label class="flex items-center justify-between gap-3 mb-4"><span><span class="block font-bold">Rundenanzahl</span><span class="lobby-muted">Wähle 1, 5, 10 oder 15 Runden</span></span><select id="rounds-count" class="rounded-lg px-3 py-2"><option value="1">1</option><option value="5">5</option><option value="10">10</option><option value="15" selected>15</option></select></label><label class="flex items-center justify-between gap-3 mb-4"><span><span class="block font-bold">Bot-Stärke</span><span class="lobby-muted">Wie gut die Bots spielen</span></span><select id="bot-level" class="rounded-lg px-3 py-2"><option value="leicht">Leicht</option><option value="mittel" selected>Mittel</option><option value="schwer">Schwer</option></select></label><label class="flex items-center justify-between gap-3 mb-5"><span><span class="block font-bold">Schnellmodus</span><span class="lobby-muted">Kürzere Wartezeiten</span></span><input id="fast-mode" type="checkbox" class="toggle"></label><button id="start-btn" onclick="enterArena()" class="app-button w-full rounded-xl py-3 font-bold text-lg disabled:opacity-60 disabled:cursor-not-allowed">Spiel starten →</button><p id="start-hint" class="text-center lobby-muted mt-3">Freie Plätze werden mit Bots besetzt.</p><div id="daily" class="daily"></div><button type="button" id="tutorial-btn" onclick="startTutorial()" class="ghost-button tutorial-btn w-full rounded-xl py-2 mt-4 text-sm">🎓 Lernrunde</button><button type="button" onclick="openRules()" class="ghost-button w-full rounded-xl py-2 mt-2 text-sm">📜 Spielregeln</button><button type="button" onclick="openStats()" class="ghost-button w-full rounded-xl py-2 mt-2 text-sm">🏆 Statistik &amp; Erfolge <span id="stats-summary" class="chip"></span></button></aside>
+                <div class="grid gap-4 sm:gap-5">
+                    <section class="lobby-box rounded-2xl p-4 sm:p-5">
+                        <div class="flex items-center justify-between mb-3"><h2 class="font-bold text-xl">Mit Freunden <span id="lobby-count" class="text-sm font-normal lobby-muted">(1/4 Spieler)</span></h2><span id="lobby-badge" class="text-xs rounded-full bg-teal-300/10 text-teal-200 border border-teal-300/30 px-3 py-1">Dein Raum</span></div>
+                        <div id="lobby-slots" class="grid"></div>
+                        <div class="room-row mt-4"><span class="lobby-muted">Raumcode</span><span class="room-code font-bold text-amber-300">WIZ-····</span><button id="copy-code-btn" type="button" onclick="copyRoomCode()" class="lobby-action" aria-label="Code kopieren">📋 Kopieren</button></div>
+                        <button id="copy-link-btn" type="button" onclick="copyInviteLink()" class="lobby-action primary-invite w-full mt-3">🔗 Einladungslink</button>
+                        <div class="room-join"><label for="join-room-code" class="lobby-muted">Einem Raum beitreten</label><div class="join-row"><input id="join-room-code" maxlength="8" placeholder="WIZ-ABCD" autocomplete="off" autocapitalize="characters"><button type="button" onclick="joinRoom()">Beitreten</button></div></div>
+                    </section>
+                    <div><div id="daily" class="daily" style="margin-top:0"></div>
+                        <div class="grid grid-cols-2 gap-2 mt-3"><button type="button" onclick="openRules()" class="ghost-button rounded-xl py-2 text-sm">📜 Spielregeln</button><button type="button" onclick="openStats()" class="ghost-button rounded-xl py-2 text-sm">🏆 Statistik</button></div>
+                        <p class="text-center mt-2"><span id="stats-summary" class="chip"></span></p>
+                    </div>
+                </div>
             </div>
             <div class="ad-container mt-10 rounded-2xl p-3 overflow-hidden" aria-label="Werbung">
                 <div class="text-center text-xs uppercase tracking-[.25em] text-amber-200/60 mb-2">Werbung</div>
@@ -706,7 +815,7 @@
     </div>
 
     <!-- Status Bar (Top) -->
-    <div class="relative w-full flex justify-between items-center gap-2 px-2 sm:px-6 pt-3 pb-1 z-20 pointer-events-none">
+    <div id="status-bar" class="relative w-full flex justify-between items-center gap-2 px-2 sm:px-6 pt-3 pb-1 z-20 pointer-events-none">
         <div class="glass-panel px-4 py-2 rounded-full pointer-events-auto text-sm sm:text-base">
             Runde <span id="ui-round" class="font-bold text-xl" style="color:var(--gold)">1/15</span>
         </div>
@@ -755,14 +864,14 @@
         </div>
 
         <!-- Center Table (Gespielte Karten) -->
-        <div id="table-area" class="relative z-0"><div class="table-emblem" aria-hidden="true"><span>W</span></div><div class="table-label">✦ Mystic Wizard ✦</div><div id="trick-zone" class="absolute inset-0"></div>
+        <div id="table-area" class="relative z-0"><div class="mage-table" id="mage-table" aria-hidden="true"><i class="mt-glow"></i><i class="mt-side" style="--i:5"></i><i class="mt-side" style="--i:4"></i><i class="mt-side" style="--i:3"></i><i class="mt-side" style="--i:2"></i><i class="mt-side" style="--i:1"></i><i class="mt-top"></i><i class="mt-felt"></i><div class="mt-runes" id="mt-runes"></div></div><div id="trick-zone" class="absolute inset-0"></div>
             <!-- Gespielte Karten landen hier -->
         </div>
 
     </div>
 
     <!-- Spieler Bereich (Bottom) -->
-    <div class="relative w-full h-40 sm:h-56">
+    <div id="hand-wrap" class="relative w-full">
         <div id="player-0" class="seat absolute -top-16 sm:-top-20 left-1/2 glass-panel px-4 py-2 rounded-2xl z-20" style="transform:translateX(-50%)">
             <div class="seat-row"><div class="avatar" id="me-avatar">D</div><div><span class="seat-name font-bold">Du</span>
             <div class="seat-stats"><span class="chip">Tipp <b id="bid-0">-</b></span><span class="chip">Stiche <b id="tricks-0">0</b></span></div></div></div>
@@ -1287,6 +1396,52 @@
             renderStats();
         }
 
+        // ---------- Figuren ----------
+        const FACES = [
+            { name: 'Zauberer', bg: '#3b2a8c,#17104a', art: '<path d="M14 64c1-13 8-19 18-19s17 6 18 19z" fill="#4f3cc0"/><path d="M19 30c-2 17 5 30 13 33 8-3 15-16 13-33z" fill="#eef0fb"/><path d="M22 27h20v9c0 7-4 11-10 11s-10-4-10-11z" fill="#f3c9a1"/><path d="M22 38c4-3 7-2 10 0 3-2 6-3 10 0-1 6-6 6-10 4-4 2-9 2-10-4z" fill="#fff"/><path d="M36 2 47 26H17z" fill="#6b52e8"/><path d="M10 28c10-6 34-6 44 0-10 4-34 4-44 0z" fill="#5139c9"/><path d="M19 22c8-2 18-2 26 0l2 4c-9-2-21-2-30 0z" fill="#f6d27a"/><path d="m33 9 1.5 3 3.3.5-2.4 2.3.6 3.3-3-1.6-3 1.6.6-3.3-2.4-2.3 3.3-.5z" fill="#ffe9a8"/>', eyes: [27.5, 37, 33.5, '#2a1650'] },
+            { name: 'Hexe', bg: '#7a2f8f,#2c0f45', art: '<path d="M12 64c1-10 9-16 20-16s19 6 20 16z" fill="#2b1140"/><path d="M17 28c-5 12-5 24-2 32h34c3-8 3-20-2-32z" fill="#f08a3c"/><path d="M22 27h20v11c0 7-5 12-10 12s-10-5-10-12z" fill="#ffdcc0"/><path d="M22 33c1-6 7-6 12-7 3 3 6 3 8 6v-7H22z" fill="#f08a3c"/><path d="M25 2c6 2 13 9 17 23H21C24 16 28 9 25 2z" fill="#3c1a5c"/><path d="M8 29c10-8 38-8 48 0-12 4-36 4-48 0z" fill="#4b2272"/><path d="M21 21h20l1 5H20z" fill="#8bdc5a"/><path d="M28 43c3 2.5 5 2.5 8 0" fill="none" stroke="#a83a4a" stroke-width="1.8" stroke-linecap="round"/>', eyes: [27.5, 36.5, 36.5, '#2f6b2a'] },
+            { name: 'Narr', bg: '#b3263f,#3a0a2c', art: '<path d="M12 64c1-10 9-15 20-15s19 5 20 15z" fill="#f2c14b"/><path d="M32 49c11 0 19 5 20 15H32z" fill="#7a2fd0"/><path d="M20 26h24v12c0 8-6 13-12 13s-12-5-12-13z" fill="#ffe3cc"/><path d="M32 10C22 8 10 12 6 30c8-6 11-3 14 2 2-6 7-8 12-8z" fill="#f2c14b"/><path d="M32 10c10-2 22 2 26 20-8-6-11-3-14 2-2-6-7-8-12-8z" fill="#7a2fd0"/><path d="M26 12C27 6 30 3 32 2c2 1 5 4 6 10-3 4-9 4-12 0z" fill="#e6455f"/><circle cx="6" cy="32" r="3.5" fill="#fff0b8"/><circle cx="58" cy="32" r="3.5" fill="#fff0b8"/><circle cx="32" cy="3.5" r="3" fill="#fff0b8"/><path d="M25 41c4 6 10 6 14 0z" fill="#b3263f"/>', eyes: [27, 37, 34, '#2a1650'] },
+            { name: 'Drache', bg: '#c4581c,#3f0d0d', art: '<path d="M14 64c0-12 7-20 18-20s18 8 18 20z" fill="#2f9e58"/><path d="M24 64c0-9 3-14 8-14s8 5 8 14z" fill="#d6f0a0"/><path d="M17 22C10 18 8 10 10 3c4 6 9 9 15 11zM47 22c7-4 9-12 7-19-4 6-9 9-15 11z" fill="#ffe2a0"/><path d="M14 30c0-12 8-18 18-18s18 6 18 18c0 6-3 9-6 12-2 7-6 10-12 10s-10-3-12-10c-3-3-6-6-6-12z" fill="#3cbf6c"/><path d="M22 41c2-5 18-5 20 0 1 6-4 9-10 9s-11-3-10-9z" fill="#8fe39a"/><circle cx="28.5" cy="42.5" r="1.4" fill="#14502c"/><circle cx="35.5" cy="42.5" r="1.4" fill="#14502c"/><path d="m32 11 3 6h-6z" fill="#ffe2a0"/>', eyes: [24.5, 39.5, 29.5, '#7a1010', '#ffe26a'] },
+            { name: 'Eule', bg: '#2f6f7a,#0c2733', art: '<path d="M12 64c-1-22 6-34 20-34s21 12 20 34z" fill="#8a5a34"/><path d="M22 64c0-9 4-15 10-15s10 6 10 15z" fill="#e8cfa4"/><path d="M12 12c5 1 9 3 12 5h16c3-2 7-4 12-5-1 5-2 8-2 12 0 14-8 22-18 22s-18-8-18-22c0-4-1-7-2-12z" fill="#a56e40"/><circle cx="23.5" cy="27" r="9.5" fill="#f7e8c8"/><circle cx="40.5" cy="27" r="9.5" fill="#f7e8c8"/><path d="m32 31 4 4-4 7-4-7z" fill="#f2a93b"/>', eyes: [24, 40, 27, '#1b1206', '#f6b93b', 1.7] },
+            { name: 'Katze', bg: '#4a4f9a,#14163c', art: '<path d="M14 64c0-11 7-17 18-17s18 6 18 17z" fill="#1d1b33"/><path d="M13 14c5 0 9 3 12 7h14c3-4 7-7 12-7 0 6 0 11-1 17-1 12-9 18-18 18s-17-6-18-18c-1-6-1-11-1-17z" fill="#2b2847"/><path d="M17 19c3 0 5 2 7 4l-6 5zM47 19c-3 0-5 2-7 4l6 5z" fill="#d98ab0"/><path d="m32 36 2.6 2.600L32 41l-2.6-2.400z" fill="#f2a5c0"/><path d="M32 41c-1 3-4 3-5 1M32 41c1 3 4 3 5 1M20 38l-10-2M20 41l-10 2M44 38l10-2M44 41l10 2" fill="none" stroke="#c9c4ea" stroke-width="1.3" stroke-linecap="round"/><path d="M22 55c6 3 14 3 20 0" fill="none" stroke="#f6d27a" stroke-width="3"/><circle cx="32" cy="58" r="3" fill="#f6d27a"/>', eyes: [24.5, 39.5, 30.5, '#14122a', '#b8f04a', 1.4] },
+            { name: 'Elfe', bg: '#2f8a5a,#0b3326', art: '<path d="M12 64c1-10 9-15 20-15s19 5 20 15z" fill="#1f6b47"/><path d="M14 24C16 10 24 6 32 6s16 4 18 18c1 14 0 26-3 34H17c-3-8-4-20-3-34z" fill="#ffe08a"/><path d="M21 29 7 23c1 8 6 13 14 13zM43 29l14-6c-1 8-6 13-14 13z" fill="#f8d3b4"/><path d="M21 24h22v13c0 8-6 13-11 13s-11-5-11-13z" fill="#ffe0c6"/><path d="M20 30c1-9 8-9 13-13 3 6 8 6 11 13V19c-5-7-19-7-24 0z" fill="#ffe08a"/><path d="M20 20c8-4 16-4 24 0" fill="none" stroke="#3fae6d" stroke-width="2.5"/><path d="M32 12c4 3 4 7 0 10-4-3-4-7 0-10z" fill="#6fe08f"/><path d="M28.5 43c2.5 2 4.5 2 7 0" fill="none" stroke="#b5495b" stroke-width="1.8" stroke-linecap="round"/>', eyes: [27, 37, 35.5, '#1f6b47'] },
+            { name: 'Geist', bg: '#5b7fd0,#1c2350', art: '<path d="M32 7c13 0 20 9 20 23v30c-4 3-6-3-10-1s-5 4-10 1-6-3-10-1-6 4-10 1V30C12 16 19 7 32 7z" fill="#eef4ff"/><path d="M44 14c5 5 7 10 7 18v28c-3 2-5-3-9-1 4-12 6-30 2-45z" fill="#c9d8f7"/><ellipse cx="32" cy="42" rx="4" ry="5" fill="#2a3566"/><ellipse cx="20.5" cy="37" rx="3" ry="2" fill="#ffb3cf"/><ellipse cx="43.5" cy="37" rx="3" ry="2" fill="#ffb3cf"/>', eyes: [25.5, 38.5, 29.5, '#2a3566', '', 1.5] }
+        ];
+        const validFace = (n, fallback = 0) => Number.isInteger(n) && n >= 0 && n < FACES.length ? n : fallback;
+        function faceSvg(n) {
+            const f = FACES[validFace(n)], [x1, x2, y, ink, iris, k = 1] = f.eyes;
+            const eye = x => `${iris ? `<ellipse cx="${x}" cy="${y}" rx="${4 * k}" ry="${4.2 * k}" fill="${iris}"/>` : ''}<ellipse cx="${x}" cy="${y}" rx="${iris ? 1.7 * k : 1.9 * k}" ry="${iris ? 2.9 * k : 2.5 * k}" fill="${ink}"/><circle cx="${x + .8}" cy="${y - 1}" r="${.75 * k}" fill="#fff"/>`;
+            return `<svg viewBox="0 0 64 64" aria-hidden="true">${f.art}${eye(x1)}${eye(x2)}</svg>`;
+        }
+        const faceStyle = n => `background:linear-gradient(160deg,${FACES[validFace(n)].bg})`;
+        let myFace = 0;
+        function initFace() {
+            let n = NaN;
+            try { n = Number.parseInt(localStorage.getItem('mw-face'), 10); } catch (e) {}
+            myFace = validFace(n, Math.floor(Math.random() * FACES.length));
+            try { localStorage.setItem('mw-face', myFace); } catch (e) {}
+            renderFacePicker();
+        }
+        function renderFacePicker() {
+            const btn = document.getElementById('face-btn');
+            btn.innerHTML = faceSvg(myFace); btn.style.cssText = faceStyle(myFace);
+            document.getElementById('face-list').innerHTML = FACES.map((f, i) => `<button type="button" class="avatar" style="${faceStyle(i)}" aria-pressed="${i === myFace}" aria-label="${f.name}" title="${f.name}" onclick="chooseFace(${i})">${faceSvg(i)}</button>`).join('');
+        }
+        function toggleFaces() {
+            const open = document.getElementById('face-list').classList.toggle('hidden');
+            document.getElementById('face-btn').setAttribute('aria-expanded', String(!open));
+        }
+        function chooseFace(n) {
+            myFace = validFace(n);
+            try { localStorage.setItem('mw-face', myFace); } catch (e) {}
+            renderFacePicker(); toggleFaces(); announceMe();
+        }
+        const helloMsg = () => ({ type: 'hello', name: getPlayerName(), token: myToken(), face: myFace });
+        function announceMe() {
+            if (net.isHost) publishLobby();
+            else if (net.hostConn?.open) net.hostConn.send(helloMsg());
+        }
+
         // ================= Multiplayer (PeerJS, Host-gesteuert) =================
         // Der Host führt das Spiel; Gäste spiegeln die Ereignisse und schicken nur ihre Entscheidungen.
         const PEER_PREFIX = 'mystic-wizard-v1-';
@@ -1391,10 +1546,10 @@
             if (seen) seen.last = Date.now();
             if (msg.type === 'bye') { onGuestLeft(conn.peer); return; }
             if (msg.type === 'hello') {
-                const name = cleanName(msg.name);
+                const name = cleanName(msg.name), face = validFace(msg.face, 0);
                 const token = typeof msg.token === 'string' ? msg.token.slice(0, 40) : '';
                 const known = net.guests.get(conn.peer);
-                if (known) { known.name = name; if (!net.started) publishLobby(); return; }
+                if (known) { known.name = name; known.face = face; if (!net.started) publishLobby(); return; }
                 const reject = reason => { conn.send({ type: 'reject', reason }); setTimeout(() => conn.close(), 400); };
                 if (token) {
                     // Gleicher Browser mit neuer Verbindung (z. B. Seite neu geladen): alte Verbindung ersetzen
@@ -1403,7 +1558,7 @@
                         const [oldId, og] = old;
                         net.guests.delete(oldId);
                         try { og.conn.close(); } catch (e) {}
-                        net.guests.set(conn.peer, { conn, seat: og.seat, name, token, last: Date.now() });
+                        net.guests.set(conn.peer, { conn, seat: og.seat, name, face, token, last: Date.now() });
                         conn.send({ type: 'welcome', data: { seat: og.seat, code: net.code } });
                         if (net.started) resyncGuest(conn.peer); else publishLobby();
                         return;
@@ -1413,11 +1568,11 @@
                     const bp = back && gameState.players[back.seat];
                     if (bp && bp.kind === 'bot' && bp.subFor === token) {
                         net.left.delete(token);
-                        bp.kind = 'remote'; bp.name = name; delete bp.subFor;
-                        net.guests.set(conn.peer, { conn, seat: back.seat, name, token, last: Date.now() });
+                        bp.kind = 'remote'; bp.name = name; bp.face = face; delete bp.subFor;
+                        net.guests.set(conn.peer, { conn, seat: back.seat, name, face, token, last: Date.now() });
                         conn.send({ type: 'welcome', data: { seat: back.seat, code: net.code } });
                         resyncGuest(conn.peer);
-                        emit('seat', { seat: back.seat, name });
+                        emit('seat', { seat: back.seat, name, face });
                         emit('status', { text: `${name} ist wieder dabei!` });
                         return;
                     }
@@ -1426,7 +1581,7 @@
                 const used = new Set([...net.guests.values()].map(g => g.seat));
                 const seat = [1, 2, 3].find(s => !used.has(s));
                 if (!seat) return reject('Der Raum ist voll (4 Spieler).');
-                net.guests.set(conn.peer, { conn, seat, name, token, last: Date.now() });
+                net.guests.set(conn.peer, { conn, seat, name, face, token, last: Date.now() });
                 conn.send({ type: 'welcome', data: { seat, code: net.code } });
                 publishLobby();
             } else if (msg.type === 'act') {
@@ -1459,8 +1614,8 @@
         }
 
         function computeLobby() {
-            const seats = [{ name: getPlayerName() || 'Host', kind: 'host' }, null, null, null];
-            for (const g of net.guests.values()) seats[g.seat] = { name: g.name, kind: 'guest' };
+            const seats = [{ name: getPlayerName() || 'Host', kind: 'host', face: myFace }, null, null, null];
+            for (const g of net.guests.values()) seats[g.seat] = { name: g.name, kind: 'guest', face: g.face };
             return { seats, rounds: Number.parseInt(document.getElementById('rounds-count')?.value || '15', 10), level: botLevel() };
         }
         function publishLobby() {
@@ -1470,16 +1625,15 @@
             sendAll({ type: 'lobby', data: lobbyState });
         }
 
-        const SEAT_COLORS = ['linear-gradient(135deg,#f6d27a,#b9772a)', 'linear-gradient(135deg,#5eead4,#0f766e)', 'linear-gradient(135deg,#c4b5fd,#6d28d9)', 'linear-gradient(135deg,#f9a8d4,#be185d)'];
         function renderLobby() {
             const box = document.getElementById('lobby-slots');
             if (!box) return;
             let n = 0;
             box.innerHTML = lobbyState.seats.map((s, i) => {
-                if (!s) return `<div class="player-slot open rounded-2xl p-4 flex items-center gap-3"><div class="avatar bg-white/10 text-white/60" aria-hidden="true">·</div><div class="flex-1"><div class="font-bold text-white/80">Freier Platz</div><div class="lobby-muted">Wartet auf Spieler</div></div></div>`;
+                if (!s) return `<div class="player-slot open rounded-2xl p-4 flex items-center gap-3"><div class="avatar bg-white/10 text-white/60" aria-hidden="true">·</div><div class="flex-1"><div class="font-bold text-white/80">Frei</div><div class="lobby-muted">für Bot</div></div></div>`;
                 n++;
                 const role = (s.kind === 'host' ? 'Host' : 'Gast') + (i === net.mySeat ? ' · Du' : '');
-                return `<div class="player-slot ready rounded-2xl p-4 flex items-center gap-3"><div class="avatar" style="background:${SEAT_COLORS[i]}">${esc((s.name[0] || '?').toUpperCase())}</div><div class="flex-1 min-w-0"><div class="font-bold truncate">${esc(s.name)}</div><div class="lobby-muted">${role} · bereit</div></div><span class="text-emerald-300">✓</span></div>`;
+                return `<div class="player-slot ready rounded-2xl p-4 flex items-center gap-3"><div class="avatar" style="${faceStyle(s.face)}">${faceSvg(s.face)}</div><div class="flex-1 min-w-0"><div class="font-bold truncate">${esc(s.name)}</div><div class="lobby-muted">${role}</div></div></div>`;
             }).join('');
             document.getElementById('lobby-count').textContent = `(${n}/4 Spieler)`;
             const rounds = document.getElementById('rounds-count');
@@ -1509,6 +1663,7 @@
             if (net.isHost && requested === net.code) { showJoinMsg('Das ist dein eigener Raum – teile den Code mit Freunden.'); return; }
             if (!requireName()) return;
             if (!window.Peer) { showJoinMsg('Online-Modus ist gerade nicht verfügbar.'); return; }
+            document.body.classList.remove('invited');
             showJoinMsg(rejoinPending(requested) ? 'Verbindung verloren. Du kommst gleich zurück ins Spiel…' : 'Verbinde…', 'info');
             setNet('wait', 'Verbinde…');
             destroyPeer();
@@ -1537,7 +1692,7 @@
             peer.on('open', () => {
                 const conn = peer.connect(hostPeerId(requested), { reliable: true, serialization: 'json' });
                 net.hostConn = conn;
-                conn.on('open', () => conn.send({ type: 'hello', name: getPlayerName(), token: myToken() }));
+                conn.on('open', () => conn.send(helloMsg()));
                 conn.on('data', msg => {
                     if (!msg || typeof msg !== 'object') return;
                     net.lastHost = Date.now();
@@ -1628,7 +1783,7 @@
             if (!g) return;
             const data = {
                 seat: g.seat,
-                roster: gameState.players.map(p => ({ name: p.name, bot: p.kind === 'bot' })),
+                roster: gameState.players.map(p => ({ name: p.name, bot: p.kind === 'bot', face: p.face })),
                 round: gameState.round, maxRounds: gameState.maxRounds, dealer: gameState.dealerIndex, phase: gameState.phase,
                 hand: gameState.players[g.seat].hand,
                 trump: { card: gameState.trumpCard, suit: gameState.trumpSuit, chosen: !!(gameState.trumpCard && gameState.trumpCard.value === 'W' && gameState.trumpSuit) },
@@ -1740,7 +1895,8 @@
                 const seatEl = document.getElementById(`player-${pos(i)}`);
                 if (!seatEl) return;
                 seatEl.querySelector('.seat-name').textContent = p.name;
-                seatEl.querySelector('.avatar').textContent = (p.name[0] || '?').toUpperCase();
+                const av = seatEl.querySelector('.avatar');
+                av.innerHTML = faceSvg(p.face); av.style.cssText = faceStyle(p.face);
             });
         }
 
@@ -1776,6 +1932,7 @@
                 case 'trump': {
                     gameState.trumpCard = d.card; gameState.trumpSuit = d.suit;
                     markTrumps();
+                    document.getElementById('mage-table').style.setProperty('--table-glow', d.suit ? SUIT_HEX[d.suit] : '#8b5cf6');
                     const t = document.getElementById('trump-card-container');
                     t.innerHTML = '';
                     document.getElementById('trump-select-modal').classList.add('hidden');
@@ -1801,7 +1958,7 @@
                 case 'status': setStatus(d.seat === net.mySeat && d.me ? d.me : d.text); break;
                 case 'active': setActivePlayerUI(d.seat < 0 ? -1 : pos(d.seat)); break;
                 case 'phase': gameState.phase = d.phase; break;
-                case 'seat': gameState.players[d.seat].name = d.name; applySeatNames(); break;
+                case 'seat': gameState.players[d.seat].name = d.name; if ('face' in d) gameState.players[d.seat].face = validFace(d.face); applySeatNames(); break;
                 case 'bid':
                     gameState.players[d.seat].bid = d.bid;
                     document.getElementById(`bid-${pos(d.seat)}`).innerText = d.bid;
@@ -1921,7 +2078,7 @@
             const box = document.getElementById('podium');
             box.innerHTML = [[1, .5], [0, 1.1], [2, 0]].map(([k, t]) => {
                 const x = list[k], place = rank(x);
-                return `<div class="pod p${place}" style="--t:${t}s">${place === 1 ? '<div class="pod-crown">👑</div>' : ''}<div class="pod-avatar" style="background:${SEAT_COLORS[x.i]}">${esc((x.p.name[0] || '?').toUpperCase())}</div><div class="pod-name">${esc(x.p.name)}</div><div class="pod-step"><b>${place}.</b><span>${x.p.score}</span></div></div>`;
+                return `<div class="pod p${place}" style="--t:${t}s">${place === 1 ? '<div class="pod-crown">👑</div>' : ''}<div class="pod-avatar" style="${faceStyle(x.p.face)}">${faceSvg(x.p.face)}</div><div class="pod-name">${esc(x.p.name)}</div><div class="pod-step"><b>${place}.</b><span>${x.p.score}</span></div></div>`;
             }).join('');
             box.classList.remove('hidden');
             document.getElementById('scoreboard-modal').firstElementChild.scrollTop = 0;
@@ -2004,12 +2161,15 @@
             if (!name) return;
             const seats = computeLobby().seats;
             let b = 0;
+            // Bots bekommen Figuren, die noch niemand hat
+            const taken = seats.filter(Boolean).map(s => validFace(s.face)), free = FACES.map((f, i) => i).filter(i => !taken.includes(i)).sort(() => Math.random() - .5);
             gameState.players = seats.map((s, i) => ({
+                face: s ? validFace(s.face) : free.pop(),
                 id: i, name: i === 0 ? name : s ? s.name : BOT_NAMES[b++],
                 kind: i === 0 ? 'local' : s ? 'remote' : 'bot',
                 hand: [], tricks: 0, bid: -1, score: 0, roundScore: 0
             }));
-            const roster = gameState.players.map(p => ({ name: p.name, bot: p.kind === 'bot' }));
+            const roster = gameState.players.map(p => ({ name: p.name, bot: p.kind === 'bot', face: p.face }));
             net.started = true;
             for (const g of net.guests.values()) { try { g.conn.send({ type: 'start', data: { seat: g.seat, roster } }); } catch (e) {} }
             onStart({ seat: 0, roster });
@@ -2059,7 +2219,7 @@
         function onStart({ seat, roster }) {
             net.mySeat = seat; net.started = true;
             if (!net.isHost) {
-                gameState.players = roster.map((r, i) => ({ id: i, name: r.name, kind: i === seat ? 'local' : r.bot ? 'bot' : 'remote', hand: [], tricks: 0, bid: -1, score: 0, roundScore: 0 }));
+                gameState.players = roster.map((r, i) => ({ id: i, name: r.name, face: validFace(r.face, i), kind: i === seat ? 'local' : r.bot ? 'bot' : 'remote', hand: [], tricks: 0, bid: -1, score: 0, roundScore: 0 }));
                 setStatus('Das Spiel beginnt…');
             }
             applySeatNames();
@@ -2099,7 +2259,7 @@
         function copyRoomCode() {
             if (navigator.clipboard) navigator.clipboard.writeText(net.code);
             const btn = document.getElementById('copy-code-btn');
-            if (btn) { btn.innerText = 'Kopiert ✓'; setTimeout(() => btn.innerText = '📋 Code kopieren', 1400); }
+            if (btn) { btn.innerText = 'Kopiert ✓'; setTimeout(() => btn.innerText = '📋 Kopieren', 1400); }
         }
         function copyInviteLink() {
             const link = `${location.origin}${location.pathname}?room=${net.code}`;
@@ -2711,7 +2871,7 @@
         // Mitte der Karte auf dem Bildschirm, unabhängig von der laufenden Fluganimation
         function fxTarget(screenPos) {
             const box = document.getElementById('trick-zone').getBoundingClientRect(), card = document.querySelector('#trick-zone .card3d');
-            const k = window.innerWidth < 640 ? .55 : window.innerWidth < 1024 ? .8 : 1, off = SEAT_OFFSETS[screenPos];
+            const k = tableScale(), off = SEAT_OFFSETS[screenPos];
             return [box.left + box.width / 2 + off.x * k, box.top + box.height / 2 + off.y * k, (card?.offsetWidth || 70) / 2, (card?.offsetHeight || 105) / 2];
         }
         function cardEffect(card, screenPos) {
@@ -2735,6 +2895,17 @@
             fxRun();
         }
 
+        // Runenkreis auf dem Tisch, mit den vier Elementen der Kartenfarben
+        function renderRunes() {
+            const ticks = Array.from({ length: 48 }, (_, i) => `<path d="M100 ${i % 4 ? 7 : 4}V${i % 4 ? 12 : 15}" transform="rotate(${i * 7.5} 100 100)"/>`).join('');
+            const glyphs = ['M-4-6V6M-4-6L4 0-4 6', 'M0-7V7M-5-3L5 3M5-3L-5 3', 'M-4 7V-7L4 0V7', 'M0-7L5 0 0 7-5 0z', 'M-4-7L4 7M4-7L-4 7M-4 0H4', 'M0 7V-7M0-7L-5-1M0-7L5-1', 'M-5-6H5L0 7z', 'M-4 7V-7H4M-4 0H3'];
+            const runes = Array.from({ length: 16 }, (_, i) => i % 4 ? `<path d="${glyphs[i % 8]}" transform="rotate(${i * 22.5} 100 100) translate(100 26) scale(.8)"/>` : '').join('');
+            const signs = ['blue', 'green', 'red', 'yellow'].map((s, i) => `<g class="rune-suit" transform="rotate(${i * 90} 100 100) translate(88 14)" style="color:${SUIT_HEX[s]}"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="none">${svgIcon(SUIT_ICONS[s]).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg></g>`).join('');
+            document.getElementById('mt-runes').innerHTML = `<svg viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round"><circle cx="100" cy="100" r="97"/><circle cx="100" cy="100" r="72"/><circle cx="100" cy="100" r="69" stroke-dasharray="1.5 4"/>${ticks}${runes}<path d="M100 31L140.600 155.800 34.400 78.700H165.600L59.400 155.800Z"/><path d="M100 169L59.400 44.200 165.600 121.300H34.400L140.600 44.200Z" opacity=".5"/><circle cx="100" cy="100" r="27"/><circle cx="100" cy="100" r="22" stroke-dasharray="3 3"/>${signs}</svg>`;
+        }
+        // Abstand der Karten von der Tischmitte
+        const tableScale = () => window.innerHeight <= 500 ? .5 : window.innerWidth < 640 ? .55 : window.innerWidth < 1024 ? .8 : 1;
+
         function playCardToTable(card, screenPos, playerName) {
             const zone = document.getElementById('trick-zone');
             const container = document.createElement('div');
@@ -2744,7 +2915,7 @@
             container.appendChild(card3d);
             if (playerName) { const tag = document.createElement('span'); tag.className = 'play-tag p' + screenPos; tag.textContent = playerName; container.appendChild(tag); }
 
-            const scale = window.innerWidth < 640 ? .55 : window.innerWidth < 1024 ? .8 : 1;
+            const scale = tableScale();
             const off = SEAT_OFFSETS[screenPos];
             const rot = Math.random() * 16 - 8;
             const finalT = `translate(-50%,-50%) translate(${off.x * scale}px, ${off.y * scale}px) rotate(${rot}deg)`;
@@ -2808,17 +2979,35 @@
         // --- UI Hilfsfunktionen ---
 
         const tapTwice = window.matchMedia('(hover: none)').matches;
+        // Verteilt die Handkarten so, dass von jeder Karte die ganze Zahl sichtbar bleibt.
+        // Reicht die Breite nicht, liegen sie in zwei Reihen.
+        function layoutHand() {
+            const area = document.getElementById('player-hand'), cards = [...area.children];
+            const css = getComputedStyle(area), cw = parseFloat(css.getPropertyValue('--card-w')), ch = parseFloat(css.getPropertyValue('--card-h'));
+            const flat = innerHeight <= 500 && innerWidth >= 520, room = Math.min(innerWidth - (flat ? 250 : innerWidth >= 1000 ? 360 : 34), 1080) - cw;
+            const need = n => !flat && n > 1 && room / (n - 1) < cw * .5 ? 2 : 1, gap = cw * .66;
+            const rows = need(cards.length), back = rows === 2 ? Math.ceil(cards.length / 2) : 0;
+            document.body.style.setProperty('--hand-h', `${Math.round(ch * .95 + (need(gameState.round) - 1) * gap + 8)}px`);
+            cards.forEach((box, k) => {
+                const inBack = k < back, n = rows === 1 ? cards.length : inBack ? back : cards.length - back, i = inBack || rows === 1 ? k : k - back;
+                const step = n > 1 ? Math.min(cw * .8, room / (n - 1)) : 0, t = n > 1 ? i / (n - 1) - .5 : 0;
+                box.dataset.move = `translate(${((i - (n - 1) / 2) * step).toFixed(1)}px, ${(t * t * cw * .4 - (inBack ? gap : 0)).toFixed(1)}px)`;
+                box.dataset.angle = (t * Math.min(15, n * 2)).toFixed(2);
+                if (!box.classList.contains('picked')) dropCard(box);
+            });
+        }
         function dropCard(box) {
+            const was = box.classList.contains('picked');
             box.classList.remove('picked');
-            box.style.transform = `rotate(${box.dataset.angle}deg)`; box.style.translate = '';
-            box.querySelector('.card3d').classList.remove('live');
+            box.style.transform = `${box.dataset.move} rotate(${box.dataset.angle}deg)`; box.style.translate = '';
+            if (was) box.querySelector('.card3d').classList.remove('live');
         }
         // Hebt die Karte an, stellt sie fast gerade und hält sie im Bild
         function liftCard(box) {
             const card = box.querySelector('.card3d');
             box.classList.add('picked'); card.classList.add('live');
             box.style.transition = card.style.transition = 'none';
-            box.style.transform = `rotate(${box.dataset.angle * .45}deg)`;
+            box.style.transform = `${box.dataset.move} rotate(${box.dataset.angle * .3}deg)`;
             const b = card.getBoundingClientRect(), shift = b.left < 14 ? 14 - b.left : b.right > innerWidth - 14 ? innerWidth - 14 - b.right : 0;
             box.style.translate = `${shift.toFixed(0)}px 0`;
             void box.offsetWidth;
@@ -2839,8 +3028,6 @@
             handArea.innerHTML = '';
 
             const player = me();
-            const total = player.hand.length;
-            const maxAngle = Math.min(54, total * 7); // Max Fächerwinkel
 
             const validCards = isInteractive ? getValidCards(player.hand) : [];
 
@@ -2851,9 +3038,6 @@
                 container.className = 'hand-card-container';
                 container.appendChild(card3d);
 
-                const angle = total > 1 ? (index / (total - 1) - 0.5) * maxAngle : 0;
-                container.style.transform = `rotate(${angle}deg)`;
-                container.dataset.angle = angle;
                 container.style.zIndex = index;
 
                 if (isInteractive) {
@@ -2891,6 +3075,7 @@
                         .finished.then(() => { delete card3d.dataset.dealing; card3d.classList.remove('live'); }, () => {});
                 }
             });
+            layoutHand();
             markTrumps();
         }
 
@@ -2957,14 +3142,14 @@
             document.querySelectorAll('[data-suit-icon]').forEach(b => b.innerHTML = svgIcon(SUIT_ICONS[b.dataset.suitIcon]));
             const nameInput = document.getElementById('player-name');
             try { const saved = localStorage.getItem('mw-name'); if (saved) nameInput.value = saved; } catch (e) {}
+            initFace(); renderRunes();
+            addEventListener('resize', layoutHand);
             let nameTimer;
+            nameInput.addEventListener('keydown', e => { if (e.key === 'Enter' && document.body.classList.contains('invited')) joinRoom(); });
             nameInput.addEventListener('input', () => {
                 nameInput.setCustomValidity('');
                 clearTimeout(nameTimer);
-                nameTimer = setTimeout(() => {
-                    if (net.isHost) publishLobby();
-                    else if (net.hostConn?.open) net.hostConn.send({ type: 'hello', name: getPlayerName(), token: myToken() });
-                }, 300);
+                nameTimer = setTimeout(announceMe, 300);
             });
             document.getElementById('rounds-count').addEventListener('change', publishLobby);
             const levelSelect = document.getElementById('bot-level');
@@ -2983,7 +3168,7 @@
             if (invited) {
                 document.getElementById('join-room-code').value = invited.toUpperCase().slice(0, 8);
                 if (getPlayerName()) joinRoom();
-                else { nameInput.focus(); showJoinMsg('Du wurdest eingeladen! Gib deinen Namen ein und tippe auf „Mit Raum verbinden“.', 'info'); }
+                else { document.body.classList.add('invited'); nameInput.focus(); showJoinMsg('Du wurdest eingeladen! Gib deinen Namen ein und tippe auf „Mitspielen“.', 'info'); }
             }
         };
 
