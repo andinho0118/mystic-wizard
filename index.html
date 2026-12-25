@@ -27,13 +27,17 @@
         var adBreak = adConfig = function (o) { adsbygoogle.push(o); };
         adConfig({ preloadAdBreaks: 'on', sound: 'on' });
     </script>
-    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Almendra:wght@400;700&family=Cinzel+Decorative:wght@700;900&display=swap" rel="stylesheet">
-    
+    <link rel="preload" href="assets/fonts/cinzel-decorative-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/background.webp" as="image" type="image/webp">
+    <script defer src="assets/vendor/peerjs-1.5.4.min.js"></script>
+
     <style>
+        /* Schriften liegen im Spiel selbst, es wird nichts von Google geladen */
+        @font-face { font-family: 'Almendra'; font-weight: 400; font-display: swap; src: url("assets/fonts/almendra-latin-400-normal.woff2") format("woff2"); }
+        @font-face { font-family: 'Almendra'; font-weight: 700; font-display: swap; src: url("assets/fonts/almendra-latin-700-normal.woff2") format("woff2"); }
+        @font-face { font-family: 'Cinzel Decorative'; font-weight: 700; font-display: swap; src: url("assets/fonts/cinzel-decorative-latin-700-normal.woff2") format("woff2"); }
+        @font-face { font-family: 'Cinzel Decorative'; font-weight: 900; font-display: swap; src: url("assets/fonts/cinzel-decorative-latin-900-normal.woff2") format("woff2"); }
+
         /* ============ Mystic Wizard – Design System ============ */
         :root {
             --gold: #f6d27a; --gold-2: #e0a94a; --gold-deep: #8a5a1c;
@@ -357,7 +361,7 @@
         body {
             background:
                 linear-gradient(180deg, rgba(8,6,26,.55) 0%, rgba(8,6,26,.25) 40%, rgba(8,6,26,.7) 100%),
-                url("assets/background.jpg") center 30% / cover no-repeat fixed,
+                url("assets/background.webp") center 30% / cover no-repeat fixed,
                 #0b0824;
         }
         #starfield { opacity: .55; }
@@ -424,8 +428,8 @@
         .trump-star { position: absolute; z-index: 4; left: 7%; top: 40%; width: 1.35em; height: 1.35em; display: grid; place-items: center; border-radius: 50%; font-size: .85em; line-height: 1; color: #2a1606; background: radial-gradient(circle at 40% 30%, #fff3c4, #e0a94a); box-shadow: 0 1px 4px rgba(0,0,0,.6); }
         .card3d.live .trump-star { transform: translateZ(calc(var(--card-w) * .21)); }
         @media (max-width: 400px) {
-            .app-nav { padding-inline: .6rem; } .app-nav > div { gap: .5rem !important; }
-            .app-nav #net-status { display: none; } .app-nav .app-brand { font-size: .95rem; letter-spacing: .06em; }
+            .app-nav { padding-inline: .6rem !important; } .app-nav > div { gap: .4rem !important; } .app-nav button { padding-inline: .55rem; }
+            .app-nav #net-status { display: none; } .app-nav .app-brand { font-size: clamp(.78rem, 4vw, .95rem); letter-spacing: .01em; white-space: nowrap; }
         }
 
         @media (max-width: 640px) and (max-height: 720px) {
@@ -723,7 +727,7 @@
 
         /* ---------- Handy im Querformat ---------- */
         @media (max-height: 500px) and (min-width: 520px) {
-            .app-nav { padding: .25rem .8rem; } .app-nav .nav-subtitle, .app-nav .app-brand, .app-nav #net-status { display: none; }
+            .app-nav { padding: .25rem .8rem !important; } .app-nav .nav-subtitle, .app-nav .app-brand, .app-nav #net-status { display: none; }
             .brand-logo { width: 2.1rem; height: 2.1rem; }
             #status-bar { position: absolute; top: .3rem; left: 3.8rem; right: 13rem; width: auto; padding: 0; z-index: 50; }
             #status-bar > div { padding: .25rem .9rem; } #status-message { min-width: 0; font-size: .9rem; } #ui-round { font-size: 1rem; line-height: 1.4; }
@@ -747,6 +751,8 @@
         }
 
     </style>
+    <!-- Fertig gebautes Tailwind. Nach dem Stylesheet oben, wie zuvor beim Laden im Browser. Neu bauen: siehe README -->
+    <link rel="stylesheet" href="assets/tailwind.css">
 </head>
 <body class="flex flex-col text-amber-100">
     <canvas id="starfield" aria-hidden="true"></canvas>
@@ -787,12 +793,14 @@
                     <section class="lobby-box rounded-2xl p-4 sm:p-5">
                         <div class="flex items-center justify-between mb-3"><h2 class="font-bold text-xl">Mit Freunden <span id="lobby-count" class="text-sm font-normal lobby-muted">(1/4 Spieler)</span></h2><span id="lobby-badge" class="text-xs rounded-full bg-teal-300/10 text-teal-200 border border-teal-300/30 px-3 py-1">Dein Raum</span></div>
                         <div id="lobby-slots" class="grid"></div>
+                        <p id="offline-hint" class="hidden text-sm mt-3" style="color:var(--gold)">Du bist gerade offline. Gegen Bots kannst du trotzdem spielen.</p>
                         <div class="room-row mt-4"><span class="lobby-muted">Raumcode</span><span class="room-code font-bold text-amber-300">WIZ-····</span><button id="copy-code-btn" type="button" onclick="copyRoomCode()" class="lobby-action" aria-label="Code kopieren">📋 Kopieren</button></div>
                         <button id="copy-link-btn" type="button" onclick="copyInviteLink()" class="lobby-action primary-invite w-full mt-3">🔗 Einladungslink</button>
                         <div class="room-join"><label for="join-room-code" class="lobby-muted">Einem Raum beitreten</label><div class="join-row"><input id="join-room-code" maxlength="8" placeholder="WIZ-ABCD" autocomplete="off" autocapitalize="characters"><button type="button" onclick="joinRoom()">Beitreten</button></div></div>
                     </section>
                     <div><div id="daily" class="daily" style="margin-top:0"></div>
                         <div class="grid grid-cols-2 gap-2 mt-3"><button type="button" onclick="openRules()" class="ghost-button rounded-xl py-2 text-sm">📜 Spielregeln</button><button type="button" onclick="openStats()" class="ghost-button rounded-xl py-2 text-sm">🏆 Statistik</button></div>
+                        <button type="button" id="install-btn" onclick="installApp()" class="hidden ghost-button w-full rounded-xl py-2 mt-2 text-sm">📲 Als App installieren</button>
                         <p class="text-center mt-2"><span id="stats-summary" class="chip"></span></p>
                     </div>
                 </div>
@@ -902,10 +910,10 @@
             <h2 class="text-2xl sm:text-3xl font-bold mb-3 modal-title">Wähle die Trumpffarbe</h2>
             <p class="text-sm mb-6" style="color:var(--text-soft)">Ein Zauberer wurde aufgedeckt. Du bist Geber und darfst wählen.</p>
             <div class="flex gap-4">
-                <button onclick="selectTrump('red')" class="trump-choice" data-suit-icon="red" style="background:linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.25)),url(assets/suit-red.jpg);color:#fff" aria-label="Rot"></button>
-                <button onclick="selectTrump('blue')" class="trump-choice" data-suit-icon="blue" style="background:linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.25)),url(assets/suit-blue.jpg);color:#fff" aria-label="Blau"></button>
-                <button onclick="selectTrump('green')" class="trump-choice" data-suit-icon="green" style="background:linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.25)),url(assets/suit-green.jpg);color:#fff" aria-label="Grün"></button>
-                <button onclick="selectTrump('yellow')" class="trump-choice" data-suit-icon="yellow" style="background:linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.25)),url(assets/suit-yellow.jpg);color:#2a1606" aria-label="Gelb"></button>
+                <button onclick="selectTrump('red')" class="trump-choice" data-suit-icon="red" style="background:linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.25)),url(assets/suit-red-klein.webp);color:#fff" aria-label="Rot"></button>
+                <button onclick="selectTrump('blue')" class="trump-choice" data-suit-icon="blue" style="background:linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.25)),url(assets/suit-blue-klein.webp);color:#fff" aria-label="Blau"></button>
+                <button onclick="selectTrump('green')" class="trump-choice" data-suit-icon="green" style="background:linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.25)),url(assets/suit-green-klein.webp);color:#fff" aria-label="Grün"></button>
+                <button onclick="selectTrump('yellow')" class="trump-choice" data-suit-icon="yellow" style="background:linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.25)),url(assets/suit-yellow-klein.webp);color:#2a1606" aria-label="Gelb"></button>
             </div>
         </div>
     </div>
@@ -1482,10 +1490,26 @@
             return name;
         }
 
+        // Als App auf dem Startbildschirm (Android und Computer melden sich von selbst)
+        let installEvent = null;
+        addEventListener('beforeinstallprompt', e => {
+            e.preventDefault(); installEvent = e;
+            document.getElementById('install-btn')?.classList.remove('hidden');
+        });
+        addEventListener('appinstalled', () => document.getElementById('install-btn')?.classList.add('hidden'));
+        async function installApp() {
+            if (!installEvent) return;
+            installEvent.prompt();
+            await installEvent.userChoice.catch(() => {});
+            installEvent = null;
+            document.getElementById('install-btn').classList.add('hidden');
+        }
+
         function setNet(state, text) {
             const dot = document.getElementById('net-dot'), label = document.getElementById('net-status');
             if (dot) dot.className = 'online-dot' + (state === 'on' ? '' : state === 'off' ? ' off' : ' wait');
             if (label) label.textContent = text;
+            document.getElementById('offline-hint')?.classList.toggle('hidden', state !== 'off');
         }
         function showJoinMsg(text, kind = 'error') {
             const el = document.getElementById('join-msg');
@@ -1517,7 +1541,7 @@
             net.isHost = true; net.mySeat = 0; net.started = false; net.guests.clear(); net.pending = {};
             createRoomCode();
             publishLobby();
-            if (!window.Peer) { setNet('off', 'Offline'); return; }
+            if (!window.Peer || navigator.onLine === false) { setNet('off', 'Offline'); return; }
             setNet('wait', 'Verbinde…');
             const peer = net.peer = new Peer(hostPeerId(net.code), { debug: 0 });
             peer.on('open', () => setNet('on', 'Online'));
@@ -3162,6 +3186,10 @@
             try { document.getElementById('tutorial-btn').classList.toggle('fresh', !localStorage.getItem('mw-tutorial') && !loadStats().rounds); } catch (e) {}
             if (document.querySelector('.tutorial-btn.fresh')) document.getElementById('tutorial-btn').textContent = '🎓 Neu hier? Lernrunde starten';
             document.getElementById('join-room-code').addEventListener('keydown', e => { if (e.key === 'Enter') joinRoom(); });
+            // Spiel für später speichern, damit es auch ohne Internet startet
+            if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
+            addEventListener('offline', () => { if (net.isHost && !net.started) startHosting(); });
+            addEventListener('online', () => { if (net.isHost && !net.started) startHosting(); });
             // Die App startet in der Lobby mit einem eigenen Raum.
             startHosting();
             const invited = new URLSearchParams(location.search).get('room');
